@@ -148,6 +148,7 @@
             -> $ Map Tag Dynamic
             :generics V
             :features :js-ffi
+            :open :decode
         'packed-width $ %{} 'CodeEntry
           :doc "|Number of floats one PackedValue occupies in the typed array."
           :code $ quote $ defn packed-width (value)
@@ -1268,7 +1269,7 @@
                   (:none) &unit
             , &unit
           :examples $ []
-          :schema $ quote $ Fn Dynamic Dynamic (-> Unit) (:features :js-ffi :state)
+          :schema $ quote $ Fn Dynamic Dynamic (-> Unit) (:features :js-ffi :state) (:open :decode)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
             if dev? $ load-console-formatter!
@@ -1291,7 +1292,7 @@
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
-            if (nil? build-errors)
+            if (js-nullish? build-errors)
               do (respo.core/clear-cache!) (render-app!) (remove-watch! *store :change)
                 add-watch! *store :change $ fn (v _p) (render-app!)
                 replace-control-loop! 10 on-control-event
@@ -1909,41 +1910,33 @@
           :code $ quote $ defn comp-strip-light (options)
             let
                 lines $ .unwrap $ get options :lines
-                color $ match (get options :color)
-                  (:some field-value)
-                    if (nil? field-value) (js-array 0.2 0.9 0.6) field-value
+                color $ match (triadica.core/present-field options :color)
+                  (:some v) v
                   (:none) (js-array 0.2 0.9 0.6)
                 step $ let
-                    value $ match (get options :step)
-                      (:some field-value)
-                        if (nil? field-value) 4 field-value
+                    value $ match (triadica.core/present-field options :step)
+                      (:some v) v
                       (:none) 4
                   if (number? value) value $ raise |Expected-numeric-strip-step
-                offset $ match (get options :offset)
-                  (:some field-value)
-                    if (nil? field-value) 4 field-value
+                offset $ match (triadica.core/present-field options :offset)
+                  (:some v) v
                   (:none) 4
-                dot-radius $ match (get options :dot-radius)
-                  (:some field-value)
-                    if (nil? field-value) 2 field-value
+                dot-radius $ match (triadica.core/present-field options :dot-radius)
+                  (:some v) v
                   (:none) 2
-                gravity $ triadica.vector/expect-number-list $ match (get options :gravity)
-                  (:some field-value)
-                    if (nil? field-value) ([] 0 -0.0001 0) field-value
+                gravity $ triadica.vector/expect-number-list $ match (triadica.core/present-field options :gravity)
+                  (:some v) v
                   (:none) ([] 0 -0.0001 0)
                 hexagon-shape $ [] 0 1 2 0 2 3 0 3 4 0 4 5
               object $ {}
-                :draw-mode $ match (get options :draw-mode)
-                  (:some field-value)
-                    if (nil? field-value) :triangles field-value
+                :draw-mode $ match (triadica.core/present-field options :draw-mode)
+                  (:some v) v
                   (:none) :triangles
-                :vertex-shader $ match (get options :vertex-shader)
-                  (:some field-value)
-                    if (nil? field-value) (inline-shader |strip-light.vert) field-value
+                :vertex-shader $ match (triadica.core/present-field options :vertex-shader)
+                  (:some v) v
                   (:none) (inline-shader |strip-light.vert)
-                :fragment-shader $ match (get options :fragment-shader)
-                  (:some field-value)
-                    if (nil? field-value) (inline-shader |strip-light.frag) field-value
+                :fragment-shader $ match (triadica.core/present-field options :fragment-shader)
+                  (:some v) v
                   (:none) (inline-shader |strip-light.frag)
                 :packed-attrs $ assemble-strip-lines (decode-strip-source lines) hexagon-shape step gravity
                 :get-uniforms $ fn () $ &js-object :u_color
@@ -1953,6 +1946,7 @@
           :schema $ quote $ Fn (Map Tag Dynamic)
             -> $ Map Tag Dynamic
             :features :io :js-ffi
+            :open :decode
         'decode-strip-source $ %{} 'CodeEntry
           :doc "|Check raw strip layout segments before recursive mesh generation."
           :code $ quote $ defn decode-strip-source (raw)
@@ -1990,13 +1984,11 @@
                 geo $ [] ([] 1 0 0) ([] -1 0 0) ([] 0 1 0) ([] 0 -1 0) ([] 0 0 1) ([] 0 0 -1)
                 indices $ [] 0 5 2 1 4 2 1 5 3 0 4 3
               object $ {} (:draw-mode :triangles)
-                :vertex-shader $ match (get props :vertex-shader)
-                  (:some field-value)
-                    if (nil? field-value) (inline-shader |drag-point.vert) field-value
+                :vertex-shader $ match (triadica.core/present-field props :vertex-shader)
+                  (:some v) v
                   (:none) (inline-shader |drag-point.vert)
-                :fragment-shader $ match (get props :fragment-shader)
-                  (:some field-value)
-                    if (nil? field-value) (inline-shader |drag-point.frag) field-value
+                :fragment-shader $ match (triadica.core/present-field props :fragment-shader)
+                  (:some v) v
                   (:none) (inline-shader |drag-point.frag)
                 :hit-region $ {} (:position position) (:radius size)
                   :on-hit $ fn (e d!)
@@ -2057,13 +2049,11 @@
                         &/ screen_scale scale-radio
                       , d!
               object $ {} (:draw-mode :triangles)
-                :vertex-shader $ match (get props :vertex-shader)
-                  (:some field-value)
-                    if (nil? field-value) (inline-shader |drag-point.vert) field-value
+                :vertex-shader $ match (triadica.core/present-field props :vertex-shader)
+                  (:some v) v
                   (:none) (inline-shader |drag-point.vert)
-                :fragment-shader $ match (get props :fragment-shader)
-                  (:some field-value)
-                    if (nil? field-value) (inline-shader |drag-point.frag) field-value
+                :fragment-shader $ match (triadica.core/present-field props :fragment-shader)
+                  (:some v) v
                   (:none) (inline-shader |drag-point.frag)
                 :hit-region $ merge
                   {} (:position position) (:radius size)
@@ -2134,13 +2124,11 @@
                     ; println r s screen_scale dx dy $ [] (v-scale rightward dx) (v-scale upward dy)
                     on-move ([] dx dy) d!
               object $ {} (:draw-mode :triangles)
-                :vertex-shader $ match (get props :vertex-shader)
-                  (:some field-value)
-                    if (nil? field-value) (inline-shader |drag-point.vert) field-value
+                :vertex-shader $ match (triadica.core/present-field props :vertex-shader)
+                  (:some v) v
                   (:none) (inline-shader |drag-point.vert)
-                :fragment-shader $ match (get props :fragment-shader)
-                  (:some field-value)
-                    if (nil? field-value) (inline-shader |drag-point.frag) field-value
+                :fragment-shader $ match (triadica.core/present-field props :fragment-shader)
+                  (:some v) v
                   (:none) (inline-shader |drag-point.frag)
                 :hit-region $ {} (:position position) (:radius 20)
                   :on-mousedown $ fn (e d!)
@@ -2319,22 +2307,19 @@
                 brush1 $ read-optional-brush $ get options :brush1
                 brush2 $ read-optional-brush $ get options :brush2
               object $ {}
-                :draw-mode $ match (get options :draw-mode)
-                  (:some field-value)
-                    if (nil? field-value) :triangles field-value
+                :draw-mode $ match (triadica.core/present-field options :draw-mode)
+                  (:some v) v
                   (:none) :triangles
-                :vertex-shader $ match (get options :vertex-shader)
-                  (:some field-value)
-                    if (nil? field-value) (inline-shader |brush.vert) field-value
+                :vertex-shader $ match (triadica.core/present-field options :vertex-shader)
+                  (:some v) v
                   (:none) (inline-shader |brush.vert)
-                :fragment-shader $ match (get options :fragment-shader)
-                  (:some field-value)
-                    if (nil? field-value) (inline-shader |brush.frag) field-value
+                :fragment-shader $ match (triadica.core/present-field options :fragment-shader)
+                  (:some v) v
                   (:none) (inline-shader |brush.frag)
                 :packed-attrs $ if
                   and
                     not $ empty? points
-                    list? $ .unwrap $ nth points 0
+                    curve-list? $ .unwrap $ nth points 0
                   map
                     decode-map-as points $ List $ List (Map Tag Dynamic)
                     fn (child) (build-brush-points child brush brush1 brush2)
@@ -2358,7 +2343,7 @@
                 packed-attrs $ if (empty? points) ([])
                   let
                       first-point $ .unwrap $ nth points 0
-                    if (list? first-point)
+                    if (curve-list? first-point)
                       let
                           curves $ decode-map-as points $ List
                             List $ Map Tag Dynamic
@@ -2367,17 +2352,14 @@
                         decode-map-as points $ List $ Map Tag Dynamic
                         , radius normal0 circle-step
               object $ {}
-                :draw-mode $ match (get options :draw-mode)
-                  (:some field-value)
-                    if (nil? field-value) :triangles field-value
+                :draw-mode $ match (triadica.core/present-field options :draw-mode)
+                  (:some v) v
                   (:none) :triangles
-                :vertex-shader $ match (get options :vertex-shader)
-                  (:some field-value)
-                    if (nil? field-value) (inline-shader |lines.vert) field-value
+                :vertex-shader $ match (triadica.core/present-field options :vertex-shader)
+                  (:some v) v
                   (:none) (inline-shader |lines.vert)
-                :fragment-shader $ match (get options :fragment-shader)
-                  (:some field-value)
-                    if (nil? field-value) (inline-shader |lines.frag) field-value
+                :fragment-shader $ match (triadica.core/present-field options :fragment-shader)
+                  (:some v) v
                   (:none) (inline-shader |lines.frag)
                 :packed-attrs packed-attrs
                 :get-uniforms $ .unwrap-or (get options :get-uniforms)
@@ -2386,6 +2368,10 @@
           :schema $ quote $ Fn (Map Tag Dynamic)
             -> $ Map Tag Dynamic
             :features :io :js-ffi
+        'curve-list? $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn curve-list? (value) (list? value)
+          :examples $ []
+          :schema $ quote $ Fn Input (-> Bool) (:generics Input) (:open :decode)
         'interpolate-line-positions $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn interpolate-line-positions (a b n)
             let
@@ -2417,6 +2403,7 @@
           :schema $ quote $ Fn (Option Value)
             -> $ Option $ List Number
             :generics Value
+            :open :decode
           :tests $ [] $ %{} 'TestEntry (:name |normalizes-optional-brush-width)
             :code $ quote $ do
               assert= None $ read-optional-brush None
@@ -2498,22 +2485,18 @@
           :code $ quote $ defn comp-segments (options)
             let
                 segments $ .unwrap $ get options :segments
-                w0 $ match (get options :width)
-                  (:some field-value)
-                    if (nil? field-value) 2 field-value
+                w0 $ match (triadica.core/present-field options :width)
+                  (:some v) v
                   (:none) 2
               object $ {}
-                :draw-mode $ match (get options :draw-mode)
-                  (:some field-value)
-                    if (nil? field-value) :triangles field-value
+                :draw-mode $ match (triadica.core/present-field options :draw-mode)
+                  (:some v) v
                   (:none) :triangles
-                :vertex-shader $ match (get options :vertex-shader)
-                  (:some field-value)
-                    if (nil? field-value) (inline-shader |segments.vert) field-value
+                :vertex-shader $ match (triadica.core/present-field options :vertex-shader)
+                  (:some v) v
                   (:none) (inline-shader |segments.vert)
-                :fragment-shader $ match (get options :fragment-shader)
-                  (:some field-value)
-                    if (nil? field-value) (inline-shader |segments.frag) field-value
+                :fragment-shader $ match (triadica.core/present-field options :fragment-shader)
+                  (:some v) v
                   (:none) (inline-shader |segments.frag)
                 :packed-attrs $ traverse-lines segments $ fn (segment)
                   hint-fn $ Fn (Map Tag Dynamic) (-> triadica.comp.bunch/StripMesh)
@@ -2525,13 +2508,11 @@
                         .unwrap $ get segment :to
                         List Number
                       direction $ &v- to from
-                      color-idx $ triadica.alias/decode-packed-value :color_index $ match (get segment :color-index)
-                        (:some field-value)
-                          if (nil? field-value) 0 field-value
+                      color-idx $ triadica.alias/decode-packed-value :color_index $ match (triadica.core/present-field segment :color-index)
+                        (:some v) v
                         (:none) 0
-                      width $ triadica.alias/decode-packed-value :width $ match (get segment :width)
-                        (:some field-value)
-                          if (nil? field-value) w0 field-value
+                      width $ triadica.alias/decode-packed-value :width $ match (triadica.core/present-field segment :width)
+                        (:some v) v
                         (:none) w0
                     []
                       {} (:position from) (:brush 0) (:ratio 0) (:direction direction) (:width width) (:color_index color-idx)
@@ -2550,23 +2531,19 @@
           :code $ quote $ defn comp-segments-curves (options)
             let
                 curves $ decode-map-as
-                  match (get options :curves)
-                    (:some field-value)
-                      if (nil? field-value) ([]) field-value
+                  match (triadica.core/present-field options :curves)
+                    (:some v) v
                     (:none) ([])
                   List $ List $ Map Tag Dynamic
               object $ {}
-                :draw-mode $ match (get options :draw-mode)
-                  (:some field-value)
-                    if (nil? field-value) :triangles field-value
+                :draw-mode $ match (triadica.core/present-field options :draw-mode)
+                  (:some v) v
                   (:none) :triangles
-                :vertex-shader $ match (get options :vertex-shader)
-                  (:some field-value)
-                    if (nil? field-value) (inline-shader |segments-curves.vert) field-value
+                :vertex-shader $ match (triadica.core/present-field options :vertex-shader)
+                  (:some v) v
                   (:none) (inline-shader |segments-curves.vert)
-                :fragment-shader $ match (get options :fragment-shader)
-                  (:some field-value)
-                    if (nil? field-value) (inline-shader |segments-curves.frag) field-value
+                :fragment-shader $ match (triadica.core/present-field options :fragment-shader)
+                  (:some v) v
                   (:none) (inline-shader |segments-curves.frag)
                 :packed-attrs $ let
                     size $ .len curves
@@ -2593,6 +2570,7 @@
             Fn (Map Tag Dynamic) (-> triadica.comp.bunch/StripMesh)
             -> triadica.comp.bunch/StripMesh
             :features :js-ffi
+            :open :decode
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns triadica.comp.segments
           :require
@@ -2769,12 +2747,7 @@
           :code $ quote $ defn comp-tabs (entries props on-click)
             let
                 base-position $ dynamic-number-list-field props :position $ [] 0 0 0
-                selected $ assert-type
-                  match (get props :selected)
-                    (:some selected-value)
-                      if (tag? selected-value) (Some selected-value) None
-                    (:none) None
-                  Option Tag
+                selected $ read-selected props
               group ({}) & $ -> entries $ map-indexed
                 fn (idx entry)
                   hint-fn $ Fn Number (Map Tag V)
@@ -2841,6 +2814,17 @@
             [] ([] 1 0 0) ([] -1 0 0) ([] 0 1 0) ([] 0 -1 0) ([] 0 0 1) ([] 0 0 -1)
           :examples $ []
           :schema $ quote $ List (List Number)
+        'read-selected $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn read-selected (props)
+            match (get props :selected)
+              (:some value)
+                if (tag? value) (Some value) None
+              (:none) None
+          :examples $ []
+          :schema $ quote $ Fn (Map Tag V)
+            -> $ Option Tag
+            :generics V
+            :open :decode
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns triadica.comp.tabs
           :require
@@ -2871,11 +2855,10 @@
                       js-array (replace-vertex-shader vs) (replace-fragment-shader fs)
                       &js-object :errorCallback $ fn (msg)
                         if (non-nil? msg) (hud! |error msg)
-                  if (nil? program) (raise "|Failed to compile shader")
                   swap! *shader-programs assoc field program
                   , program
           :examples $ []
-          :schema $ quote $ Fn JsObject String String (-> JsObject) (:features :js-ffi :state)
+          :schema $ quote $ Fn JsObject String String (-> JsObject) (:features :js-ffi :state) (:open :decode)
         'detect-mobile? $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn detect-mobile? ()
             <
@@ -2999,6 +2982,7 @@
           :schema $ quote $ Fn (Map Tag Dynamic) Tag
             -> $ Map Tag Dynamic
             :features :js-ffi
+            :open :decode
         'AttachmentsHost $ %{} 'CodeEntry (:doc |)
           :code $ quote $ deftrait AttachmentsHost (:first 'JsObject)
           :examples $ []
@@ -3083,6 +3067,10 @@
               , &unit
           :examples $ []
           :schema $ quote $ Fn JsObject JsObject JsObject Number JsObject JsObject (-> Unit) (:features :js-ffi)
+        'callable? $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn callable? (value) (fn? value)
+          :examples $ []
+          :schema $ quote $ Fn Input (-> Bool) (:generics Input) (:open :reflect)
         'clear-gl! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn clear-gl! (gl)
             let
@@ -3099,7 +3087,7 @@
                 + total $ count-recursive item
               , 1
           :examples $ []
-          :schema $ quote $ Fn T (-> Number) (:generics T)
+          :schema $ quote $ Fn T (-> Number) (:generics T) (:open :reflect)
         'create-attribute-array $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn create-attribute-array (points)
             let
@@ -3133,7 +3121,7 @@
                 if (bool? value) value fallback
               (:none) fallback
           :examples $ []
-          :schema $ quote $ Fn (Map Tag V) Tag Bool (-> Bool) (:generics V)
+          :schema $ quote $ Fn (Map Tag V) Tag Bool (-> Bool) (:generics V) (:open :decode)
         'dynamic-list-field $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn dynamic-list-field (source key)
             match (get source key)
@@ -3147,6 +3135,7 @@
             -> $ List Dynamic
             :generics V
             :features :js-ffi
+            :open :decode
         'dynamic-map-field $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn dynamic-map-field (source key)
             match (get source key)
@@ -3160,6 +3149,7 @@
             -> $ Map Tag Dynamic
             :generics V
             :features :js-ffi
+            :open :decode
         'dynamic-number-field $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn dynamic-number-field (source key fallback)
             match (get source key)
@@ -3167,7 +3157,7 @@
                 if (number? value) value fallback
               (:none) fallback
           :examples $ []
-          :schema $ quote $ Fn (Map Tag V) Tag Number (-> Number) (:generics V)
+          :schema $ quote $ Fn (Map Tag V) Tag Number (-> Number) (:generics V) (:open :decode)
           :tests $ [] $ %{} 'TestEntry (:name |preserves-optional-field-values)
             :code $ quote $ do
               assert= 9 $ dynamic-number-field ({}) :v 9
@@ -3191,6 +3181,7 @@
             -> $ List Number
             :generics V
             :features :js-ffi
+            :open :decode
         'dynamic-tag-field $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn dynamic-tag-field (source key fallback)
             match (get source key)
@@ -3198,7 +3189,7 @@
                 if (tag? value) value fallback
               (:none) fallback
           :examples $ []
-          :schema $ quote $ Fn (Map Tag V) Tag Tag (-> Tag) (:generics V)
+          :schema $ quote $ Fn (Map Tag V) Tag Tag (-> Tag) (:generics V) (:open :decode)
         'event-handler $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn event-handler (value)
             if (fn? value)
@@ -3214,6 +3205,7 @@
               -> Unit
               :features :io :js-ffi :state
             :features :js-ffi
+            :open :decode
         'find-nearest $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn find-nearest (xs)
             if (empty? xs) None $ let
@@ -3275,7 +3267,7 @@
                     if-let
                       on-hit $ get region :on-hit
                       do
-                        when (fn? on-hit)
+                        when (callable? on-hit)
                           let
                               mapped-position $ transform-3d $ dynamic-number-list-field region :position ([] 0 0 0)
                               screen-position $ map mapped-position $ fn (p) (&* p scale-radio)
@@ -3319,7 +3311,7 @@
                     if-let
                       on-mousedown $ get region :on-mousedown
                       do
-                        when (fn? on-mousedown)
+                        when (callable? on-mousedown)
                           let
                               mapped-position $ transform-3d $ dynamic-number-list-field region :position ([] 0 0 0)
                               screen-position $ map mapped-position $ fn (p) (&* p scale-radio)
@@ -3364,7 +3356,7 @@
                               if-let
                                 on-move $ get region :on-mousemove
                                 do
-                                  when (fn? on-move)
+                                  when (callable? on-move)
                                     (event-handler on-move) event @*proxied-dispatch
                                   , &unit
                                 , &unit
@@ -3392,7 +3384,7 @@
                                 if-let
                                   on-up $ get region :on-mouseup
                                   do
-                                    when (fn? on-up)
+                                    when (callable? on-up)
                                       (event-handler on-up) event @*proxied-dispatch
                                     , &unit
                                   , &unit
@@ -3534,7 +3526,7 @@
                   (:none) (&js-object)
               js-ffi.contract/expect-object |uniforms.assign $ js/Object.assign el-uniforms uniforms
           :examples $ []
-          :schema $ quote $ Fn (Map Tag V) JsObject (-> JsObject) (:generics V) (:features :js-ffi)
+          :schema $ quote $ Fn (Map Tag V) JsObject (-> JsObject) (:generics V) (:features :js-ffi) (:open :decode)
         'on-control-event $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn on-control-event (elapsed states delta)
             let
@@ -3675,6 +3667,31 @@
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
+        'present-field $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn present-field (source key)
+            match (get source key)
+              (:some value)
+                if (nil? value) None $ Some value
+              (:none) None
+          :examples $ []
+          :schema $ quote $ Fn (Map Tag V) Tag
+            -> $ Option V
+            :generics V
+            :open :decode
+          :tests $ [] $ %{} 'TestEntry (:name |nil-only)
+            :code $ quote $ do
+              assert= None $ present-field ({}) :v
+              assert= None $ present-field
+                {} $ :v nil
+                , :v
+              assert= (Some false)
+                present-field
+                  {} $ :v false
+                  , :v
+              assert= (Some 0)
+                present-field
+                  {} $ :v 0
+                  , :v
         'read-scene-node $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn read-scene-node (tree)
             match (get tree :type)
@@ -3717,6 +3734,7 @@
             -> $ List $ Map Tag Dynamic
             :generics V
             :features :js-ffi
+            :open :decode
         'scene-draw-mode $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn scene-draw-mode (object)
             match (get object :draw-mode)
@@ -3724,7 +3742,7 @@
                 if (tag? value) value :triangles
               (:none) :triangles
           :examples $ []
-          :schema $ quote $ Fn (Map Tag V) (-> Tag) (:generics V)
+          :schema $ quote $ Fn (Map Tag V) (-> Tag) (:generics V) (:open :decode)
         'scene-string-field $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn scene-string-field (object key)
             match (get object key)
@@ -3733,7 +3751,7 @@
               (:none)
                 raise $ str-spaced |Expected-string-scene-field: key
           :examples $ []
-          :schema $ quote $ Fn (Map Tag V) Tag (-> String) (:generics V)
+          :schema $ quote $ Fn (Map Tag V) Tag (-> String) (:generics V) (:open :decode)
         'setup-mouse-events! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn setup-mouse-events! (canvas)
             set! (.-onclick canvas) handle-screen-click!
@@ -4110,6 +4128,7 @@
           :schema $ quote $ Fn T
             -> $ List Number
             :generics T
+            :open :decode
         'from-v3 $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn from-v3 (v)
             match v $
