@@ -2855,6 +2855,7 @@
                       js-array (replace-vertex-shader vs) (replace-fragment-shader fs)
                       &js-object :errorCallback $ fn (msg)
                         if (non-nil? msg) (hud! |error msg)
+                        , &unit
                   swap! *shader-programs assoc field program
                   , program
           :examples $ []
