@@ -1,7 +1,7 @@
 
-{} (:calcit-version |0.52.0)
-  :version |0.0.58
-  :dependencies $ {} (|Respo/respo.calcit |0.20.3)
-    |Triadica/touch-control |0.0.50
-    |calcit-lang/js-ffi |0.2.29
-    |calcit-lang/quaternion |0.2.31
+{} (:calcit-version |0.53.0)
+  :version |0.0.59
+  :dependencies $ {} (|Respo/respo.calcit |0.20.5)
+    |Triadica/touch-control |0.0.51
+    |calcit-lang/js-ffi |0.2.31
+    |calcit-lang/quaternion |0.2.32
