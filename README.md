@@ -14,6 +14,10 @@
 
 [![Rose shape](./assets/rose.jpeg)](https://www.ixigua.com/iframe/7128061977837961741?autoplay=0&startTime=25)
 
+### 0.57.0 使用者需要注意
+
+开发和构建需配对 Calcit / `@calcit/procs` 0.57.0，重新安装依赖并重建。候选 0.0.60 使用正式 Respo 0.20.7、Touch Control 0.0.52、Quaternion 0.2.33 和 JS FFI 0.2.34；渲染与事件接口不变，正式版本以 Git tag 为准。
+
 ### 0.53.0 使用者需要注意
 
 开发和构建需配对 Calcit / `@calcit/procs` 0.53.0，重新安装依赖并重建。候选 0.0.59 使用 Respo 0.20.5、Touch Control 0.0.51、Quaternion 0.2.32 和 JS FFI 0.2.31；渲染与事件接口未改，正式版本以 Git tag 为准。
