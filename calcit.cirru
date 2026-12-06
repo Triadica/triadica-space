@@ -61,7 +61,7 @@
             let
                 arrays $ let
                     ret $ let
-                        ret $ &js-object
+                        ret $ calcit.js/&js-object
                       if-let
                         raw-points $ get options :points
                         do
@@ -69,7 +69,7 @@
                             let
                                 points $ decode-map-as raw-points $ List (List Number)
                                 position-key |position
-                              aset ret position-key $ create-attribute-array points
+                              calcit.js/aset ret position-key $ create-attribute-array points
                           , &unit
                         , &unit
                       if-let
@@ -79,7 +79,7 @@
                             let
                                 ys $ decode-map-as raw-indices $ List Number
                                 indices-key |indices
-                              aset ret indices-key $ to-js-data ys $ {} (:js-array true)
+                              calcit.js/aset ret indices-key $ calcit.js/to-js-data ys $ {} (:js-array true)
                           , &unit
                         , &unit
                       , ret
@@ -92,7 +92,7 @@
                   if-not (empty? attrs)
                     &doseq
                       key $ keys attrs
-                      aset ret (to-string key)
+                      calcit.js/aset ret (to-string key)
                         create-scalar-attribute-array $ .unwrap $ get attrs key
                   , ret
               if-let
@@ -101,7 +101,7 @@
                   when (list? raw)
                     when (empty? raw) (js/console.error options) (raise |expected-data-in-packed-attributes)
                     let
-                        ret $ &js-object
+                        ret $ calcit.js/&js-object
                         packed $ decode-map-as raw PackedTree
                         g0 $ peek-packed-attrs packed
                         names $ keys g0
@@ -114,7 +114,7 @@
                       &doseq (name names)
                         let
                             width $ .unwrap $ get widths name
-                          aset ret (to-string name)
+                          calcit.js/aset ret (to-string name)
                             js-ffi.contract/expect-object |packed.attribute $ .!createAugmentedTypedArray twgl/primitives width size
                       build-packed-attrs packed $ fn (info)
                         let
@@ -129,12 +129,12 @@
                                 not= width $ packed-width value
                                 raise |inconsistent-packed-attribute-width
                               match value
-                                (Number n) (aset target idx n)
+                                (Number n) (calcit.js/aset target idx n)
                                 (List components)
                                   if
                                     and (>= width 1) (<= width 3)
                                     map-indexed components $ fn (component-index component)
-                                      aset target
+                                      calcit.js/aset target
                                         + (* idx width) component-index
                                         , component
                                     js/console.log |Unknown-data-to-build: name components
@@ -380,7 +380,7 @@
                           map $ fn (spark-idx)
                             map hexagon-shape $ fn (hex-idx)
                               {} (:firework_idx firework-idx) (:bunch_idx bunch-idx) (:direction direction) (:hex_idx hex-idx) (:spark_idx spark-idx)
-                :get-uniforms $ fn () $ &js-object :time (performance-now)
+                :get-uniforms $ fn () $ calcit.js/&js-object :time (performance-now)
           :examples $ []
           :schema $ quote $ Fn
             -> $ Map Tag Dynamic
@@ -402,7 +402,7 @@
                     noted seconds $ js-ffi.contract/expect-number |rand-between $ rand-between 6 12
               :get-uniforms $ fn ()
                 hint-fn $ Fn (-> JsObject) (:features :js-ffi)
-                &js-object :time $ &* 0.001 $ performance-now
+                calcit.js/&js-object :time $ &* 0.001 $ performance-now
           :examples $ []
           :schema $ quote $ Fn
             -> $ Map Tag Dynamic
@@ -437,7 +437,7 @@
                         map
                           [] 0 1 2 0 2 3 0 3 4 0 4 1
                           fn (d) (assoc data :pointer d)
-              :get-uniforms $ fn () $ &js-object :time
+              :get-uniforms $ fn () $ calcit.js/&js-object :time
                 &* 0.1 $ performance-now
           :examples $ []
           :schema $ quote $ Fn
@@ -461,7 +461,7 @@
                           {} (:lv1 i) (:lv2 j) (:index 0) (:kind 1)
                           {} (:lv1 i) (:lv2 j) (:index 1) (:kind 1)
                           {} (:lv1 i) (:lv2 j) (:index 2) (:kind 1)
-              :get-uniforms $ fn () $ &js-object :time
+              :get-uniforms $ fn () $ calcit.js/&js-object :time
                 &* 0.00737 $ performance-now
           :examples $ []
           :schema $ quote $ Fn
@@ -526,7 +526,7 @@
                 :vertex-shader $ inline-shader |lamps.vert
                 :fragment-shader $ inline-shader |lamps.frag
                 :draw-mode :triangles
-                :get-uniforms $ fn () $ &js-object :time
+                :get-uniforms $ fn () $ calcit.js/&js-object :time
                   &* 0.0001 $ performance-now
                 :packed-attrs $ -> grid $ map
                   fn (position)
@@ -623,7 +623,7 @@
                 :packed-attrs $ let
                     petal-size 16
                   -> (range petal-size) (map render-rose-petal)
-                :get-uniforms $ fn () $ &js-object :time
+                :get-uniforms $ fn () $ calcit.js/&js-object :time
                   &* 0.001 $ performance-now
               object $ {} (:draw-mode :triangles)
                 :vertex-shader $ inline-shader |rose-stem.vert
@@ -1272,12 +1272,12 @@
           :schema $ quote $ Fn Dynamic Dynamic (-> Unit) (:features :js-ffi :state) (:open :decode)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
-            if dev? $ load-console-formatter!
-            twgl/setDefaults $ &js-object :attribPrefix |a_
+            if dev? $ calcit.js/load-console-formatter!
+            twgl/setDefaults $ calcit.js/&js-object :attribPrefix |a_
             inject-hud!
             reset-canvas-size! canvas
             let
-                context $ .?!getContext canvas |webgl $ &js-object :antialias true
+                context $ .?!getContext canvas |webgl $ calcit.js/&js-object :antialias true
               when (js-present? context)
                 reset! *gl-context $ Some context
             render-app!
@@ -1285,7 +1285,7 @@
             start-control-loop! 10 on-control-event
             add-watch! *store :change $ fn (v _p) (render-app!)
             add-watch! *dirty-uniforms :change $ fn (v _p) (paint-canvas!)
-            set! js/window.onresize $ fn (event) (reset-canvas-size! canvas) (paint-canvas!)
+            calcit.js/set! js/window.onresize $ fn (event) (reset-canvas-size! canvas) (paint-canvas!)
             ; render-loop!
             setup-mouse-events! canvas
           :examples $ []
@@ -1297,7 +1297,7 @@
                 add-watch! *store :change $ fn (v _p) (render-app!)
                 replace-control-loop! 10 on-control-event
                 setup-mouse-events! canvas
-                set! js/window.onresize $ fn (event) (reset-canvas-size! canvas) (paint-canvas!)
+                calcit.js/set! js/window.onresize $ fn (event) (reset-canvas-size! canvas) (paint-canvas!)
                 hud! |ok~ |OK
               hud! |error build-errors
             , &unit
@@ -1743,7 +1743,7 @@
                   :depth $ map data $ fn (vertex) (:depth vertex)
                   :angle $ map data $ fn (vertex) (:angle vertex)
                   :index $ map data $ fn (vertex) (:index vertex)
-                :get-uniforms $ fn () $ &js-object :citySpin (dynamic-number-field @*dirty-uniforms :spin-city 0)
+                :get-uniforms $ fn () $ calcit.js/&js-object :citySpin (dynamic-number-field @*dirty-uniforms :spin-city 0)
           :examples $ []
           :schema $ quote $ Fn
             -> $ Map Tag Dynamic
@@ -1912,7 +1912,7 @@
                 lines $ .unwrap $ get options :lines
                 color $ match (triadica.core/present-field options :color)
                   (:some v) v
-                  (:none) (js-array 0.2 0.9 0.6)
+                  (:none) (calcit.js/js-array 0.2 0.9 0.6)
                 step $ let
                     value $ match (triadica.core/present-field options :step)
                       (:some v) v
@@ -1939,8 +1939,8 @@
                   (:some v) v
                   (:none) (inline-shader |strip-light.frag)
                 :packed-attrs $ assemble-strip-lines (decode-strip-source lines) hexagon-shape step gravity
-                :get-uniforms $ fn () $ &js-object :u_color
-                  if (list? color) (to-js-data color) color
+                :get-uniforms $ fn () $ calcit.js/&js-object :u_color
+                  if (list? color) (calcit.js/to-js-data color) color
                   , :u_offset offset :u_dot_radius dot-radius
           :examples $ []
           :schema $ quote $ Fn (Map Tag Dynamic)
@@ -2327,7 +2327,7 @@
                     decode-map-as points $ List $ Map Tag Dynamic
                     , brush brush1 brush2
                 :get-uniforms $ .unwrap-or (get options :get-uniforms)
-                  fn () $ &js-object
+                  fn () $ calcit.js/&js-object
           :examples $ []
           :schema $ quote $ Fn (Map Tag Dynamic)
             -> $ Map Tag Dynamic
@@ -2363,7 +2363,7 @@
                   (:none) (inline-shader |lines.frag)
                 :packed-attrs packed-attrs
                 :get-uniforms $ .unwrap-or (get options :get-uniforms)
-                  fn () $ &js-object
+                  fn () $ calcit.js/&js-object
           :examples $ []
           :schema $ quote $ Fn (Map Tag Dynamic)
             -> $ Map Tag Dynamic
@@ -2522,7 +2522,7 @@
                       {} (:position from) (:brush 1) (:ratio 0) (:direction direction) (:width width) (:color_index color-idx)
                       {} (:position to) (:brush 1) (:ratio 1) (:direction direction) (:width width) (:color_index color-idx)
                 :get-uniforms $ .unwrap-or (get options :get-uniforms)
-                  fn () $ &js-object
+                  fn () $ calcit.js/&js-object
           :examples $ []
           :schema $ quote $ Fn (Map Tag Dynamic)
             -> $ Map Tag Dynamic
@@ -2553,7 +2553,7 @@
                       -> $ List $ List (Map Tag triadica.alias/PackedValue)
                     build-curve-points c $ &/ idx size
                 :get-uniforms $ .unwrap-or (get options :get-uniforms)
-                  fn () $ &js-object
+                  fn () $ calcit.js/&js-object
           :examples $ []
           :schema $ quote $ Fn (Map Tag Dynamic)
             -> $ Map Tag Dynamic
@@ -2852,8 +2852,8 @@
                 .unwrap $ get caches field
                 let
                     program $ js-ffi.contract/expect-object |twgl.createProgramInfo $ twgl/createProgramInfo gl
-                      js-array (replace-vertex-shader vs) (replace-fragment-shader fs)
-                      &js-object :errorCallback $ fn (msg)
+                      calcit.js/js-array (replace-vertex-shader vs) (replace-fragment-shader fs)
+                      calcit.js/&js-object :errorCallback $ fn (msg)
                         if (non-nil? msg) (hud! |error msg)
                         , &unit
                   swap! *shader-programs assoc field program
@@ -3063,7 +3063,7 @@
               twgl/bindFramebufferInfo gl to-fb
               gl-host .use-program! program-object
               twgl/setBuffersAndAttributes gl program buffer
-              twgl/setUniforms program $ &js-object :tex1 texture :direction direction
+              twgl/setUniforms program $ calcit.js/&js-object :tex1 texture :direction direction
               twgl/drawBufferInfo gl buffer triangles
               , &unit
           :examples $ []
@@ -3098,7 +3098,7 @@
                 position-array $ expect-object |twgl.createAugmentedTypedArray $ .!createAugmentedTypedArray twgl/primitives num (.len points)
               map-indexed pps $ fn (idx x)
                 hint-fn $ Fn Number Number (-> Number) (:features :js-ffi)
-                aset position-array idx x
+                calcit.js/aset position-array idx x
               , position-array
           :examples $ []
           :schema $ quote $ Fn
@@ -3111,7 +3111,7 @@
                 position-array $ js-ffi.contract/expect-object |twgl.createAugmentedTypedArray $ .!createAugmentedTypedArray twgl/primitives 1 (.len points)
               map-indexed points $ fn (idx x)
                 hint-fn $ Fn Number Number (-> Number) (:features :js-ffi)
-                aset position-array idx x
+                calcit.js/aset position-array idx x
               , position-array
           :examples $ []
           :schema $ quote $ Fn (List Number) (-> JsObject) (:features :js-ffi)
@@ -3519,12 +3519,12 @@
                     if (fn? get-u)
                       let
                           u $ get-u
-                        if (nil? u) (&js-object)
+                        if (nil? u) (calcit.js/&js-object)
                           if (map? u)
-                            do (js/console.warn |get-js-object-for-better-performance u) (to-js-data u)
+                            do (js/console.warn |get-js-object-for-better-performance u) (calcit.js/to-js-data u)
                             js-ffi.contract/expect-object |object.uniforms u
-                      &js-object
-                  (:none) (&js-object)
+                      calcit.js/&js-object
+                  (:none) (calcit.js/&js-object)
               js-ffi.contract/expect-object |uniforms.assign $ js/Object.assign el-uniforms uniforms
           :examples $ []
           :schema $ quote $ Fn (Map Tag V) JsObject (-> JsObject) (:generics V) (:features :js-ffi) (:open :decode)
@@ -3586,14 +3586,14 @@
                       look-at $ new-lookat-point
                       forward $ v-normalize look-at
                       rightward $ v-cross forward @*viewer-upward
-                      uniforms $ &js-object :lookDistance (v-length look-at) :forward
-                        to-js-data forward $ {} $ :js-array true
+                      uniforms $ calcit.js/&js-object :lookDistance (v-length look-at) :forward
+                        calcit.js/to-js-data forward $ {} $ :js-array true
                         , :upward
-                          to-js-data @*viewer-upward $ {} $ :js-array true
+                          calcit.js/to-js-data @*viewer-upward $ {} $ :js-array true
                           , :rightward
-                            to-js-data rightward $ {} $ :js-array true
+                            calcit.js/to-js-data rightward $ {} $ :js-array true
                             , :cameraPosition
-                              to-js-data @*viewer-position $ {} $ :js-array true
+                              calcit.js/to-js-data @*viewer-position $ {} $ :js-array true
                               , :coneBackScale back-cone-scale :viewportRatio $ &/ (window-number js/window.innerHeight 1) (window-number js/window.innerWidth 1)
                       draw-fb $ load-sized-buffer! gl *draw-fb scaled-width scaled-height
                       effect-x-fb $ load-sized-buffer! gl *effect-x-fb scaled-width scaled-height
@@ -3638,7 +3638,7 @@
                     when post-effect? $ let
                         effect-x-program $ cached-build-program gl (inline-shader |effect-x.vert) (inline-shader |effect-x.frag)
                         mix-program $ cached-build-program gl (inline-shader |effect-mix.vert) (inline-shader |effect-mix.frag)
-                        uv-settings $ &js-object :position $ create-attribute-array
+                        uv-settings $ calcit.js/&js-object :position $ create-attribute-array
                           [] ([] -1 -1) ([] 1 -1) ([] 1 1) ([] -1 -1) ([] -1 1) ([] 1 1)
                         effect-x-buffer-info $ expect-object |post-effect.buffer $ twgl/createBufferInfoFromArrays gl uv-settings
                         mix-buffer-info $ expect-object |post-effect.buffer $ twgl/createBufferInfoFromArrays gl uv-settings
@@ -3662,7 +3662,7 @@
                           program-object $ host-object-field |program.program mix-program |program
                         host .use-program! program-object
                       twgl/setBuffersAndAttributes gl mix-program mix-buffer-info
-                      twgl/setUniforms mix-program $ &js-object :draw_tex (framebuffer-first-texture draw-fb) :effect_x_tex $ framebuffer-first-texture effect-y-fb
+                      twgl/setUniforms mix-program $ calcit.js/&js-object :draw_tex (framebuffer-first-texture draw-fb) :effect_x_tex $ framebuffer-first-texture effect-y-fb
                       twgl/drawBufferInfo gl mix-buffer-info $ host-number-field |gl.TRIANGLES gl |TRIANGLES
                 , &unit
             , &unit
@@ -3755,11 +3755,11 @@
           :schema $ quote $ Fn (Map Tag V) Tag (-> String) (:generics V) (:open :decode)
         'setup-mouse-events! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn setup-mouse-events! (canvas)
-            set! (.-onclick canvas) handle-screen-click!
-            set! (.-onpointerdown canvas) handle-screen-mousedown!
-            set! (.-onpointermove canvas) handle-screen-mousemove!
-            set! (.-onpointerup canvas) handle-screen-mouseup!
-            set! (.-onpointerleave canvas) handle-screen-mouseup!
+            calcit.js/set! (.-onclick canvas) handle-screen-click!
+            calcit.js/set! (.-onpointerdown canvas) handle-screen-mousedown!
+            calcit.js/set! (.-onpointermove canvas) handle-screen-mousemove!
+            calcit.js/set! (.-onpointerup canvas) handle-screen-mouseup!
+            calcit.js/set! (.-onpointerleave canvas) handle-screen-mouseup!
             , &unit
           :examples $ []
           :schema $ quote $ Fn DomElementHost (-> Unit) (:features :io :js-ffi :state)
@@ -3882,7 +3882,7 @@
               when (js-present? target)
                 let
                     element $ js-cast target 'js-ffi.browser/DomElementHost
-                  set! (.-inner-html element)
+                  calcit.js/set! (.-inner-html element)
                     trim $ format-cirru-edn @*debug-info
             , content
           :examples $ []
