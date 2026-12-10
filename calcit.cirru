@@ -2913,12 +2913,11 @@
                   let
                       dir $ if (ends-with? calcit-dirname |/) calcit-dirname $ str calcit-dirname |/
                     str dir |shaders/ name
-              println "|reading shader file:" name
               read-file shader
           :examples $ []
           :schema $ quote $ Macro Syntax
             -> $ Expr String
-            :capabilities :fs-read :log
+            :capabilities :fs-read
         'mobile? $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def mobile? (detect-mobile?)
           :examples $ []
