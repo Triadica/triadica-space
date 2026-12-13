@@ -14,6 +14,10 @@
 
 [![Rose shape](./assets/rose.jpeg)](https://www.ixigua.com/iframe/7128061977837961741?autoplay=0&startTime=25)
 
+### 0.62.0-alpha.5 使用者需要注意
+
+开发和构建需配对 Calcit / `@calcit/procs` 0.62.0-alpha.5，重新安装依赖并重建。候选 0.0.62 使用正式 Respo 0.20.13、Touch Control 0.0.57、Quaternion 0.2.40 和 JS FFI 0.2.44；场景树、对象配置、组件 props、状态树与 dispatch 已迁移至名义类型（`SceneTree`、`SceneObject`、`ObjectSpec`、`HitRegion`、`StateTree`、`DispatchOp` 等）以通过 0.62 typed-ir JS 编译门禁，正式版本以 Git tag 为准。
+
 ### 0.61.0 使用者需要注意
 
 开发和构建需配对 Calcit / `@calcit/procs` 0.61.0，重新安装依赖并重建。候选 0.0.61 使用正式 Respo 0.20.7、Touch Control 0.0.52、Quaternion 0.2.33 和 JS FFI 0.2.34；渲染与事件接口不变，正式版本以 Git tag 为准。
@@ -85,29 +89,30 @@ invoke WebGL in the native process.
 
 ```cirru
 ns example.scene $ :require
-  triadica.alias :refer $ object
+  triadica.alias :refer $ object object-spec
+  triadica.global :refer $ SceneTree
   triadica.config :refer $ inline-shader
   triadica.vector :refer $ &v+
 
 defn make-example-object ()
   hint-fn $ {}
     :args $ []
-    :return $ quote $ Map Tag Dynamic
+    :return $ quote SceneTree
     :features $ #{} :js-ffi
   let
       geo $ [] ([] 0 0 0) ([] 1 0 0) ([] 1 1 0)
       indices $ [] 0 1 1 2
-    object $ {} (:draw-mode :lines)
-      :vertex-shader $ inline-shader |lines.vert
-      :fragment-shader $ inline-shader |lines.frag
-      :points $ map geo $ fn (p)
-        hint-fn $ {}
-          :args $ [] $ quote (List Number)
-          :return $ quote $ List Number
-        -> p
-          map $ fn (i) (* i 40)
-          &v+ $ [] 400 300 -1200
-      :indices indices
+    object $ ->
+      object-spec :lines (inline-shader |lines.vert) (inline-shader |lines.frag)
+      assoc :points $ Some $ map geo
+        fn (p)
+          hint-fn $ {}
+            :args $ [] $ quote (List Number)
+            :return $ quote $ List Number
+          -> p
+            map $ fn (i) (* i 40)
+            &v+ $ [] 400 300 -1200
+      assoc :indices $ Some indices
 ```
 
 - `:draw-mode` supports `:lines`, `:triangles`, `:line-strip`
