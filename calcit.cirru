@@ -501,14 +501,14 @@
         'rand-between-num $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn rand-between-num (low high)
             let
-                f $ js-cast rand-between $ Fn Number Number (-> Number) (:features :js-ffi)
+                f $ js-cast rand_between $ Fn Number Number (-> Number) (:features :js-ffi)
               f low high
           :examples $ []
           :schema $ quote $ Fn Number Number (-> Number) (:features :js-ffi)
         'rand-shift-num $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn rand-shift-num (base spread)
             let
-                f $ js-cast rand-shift $ Fn Number Number (-> Number) (:features :js-ffi)
+                f $ js-cast rand_shift $ Fn Number Number (-> Number) (:features :js-ffi)
               f base spread
           :examples $ []
           :schema $ quote $ Fn Number Number (-> Number) (:features :js-ffi)
@@ -520,7 +520,7 @@
             triadica.alias :refer $ object group object-spec PackedValue PackedTree
             triadica.math :refer $ fibo-grid-range fibo-grid-n
             triadica.comp.bunch :refer $ comp-bunch
-            |@calcit/std :refer $ rand-between rand rand-shift
+            |@calcit/std :refer $ rand_between rand rand_shift
             js-ffi.shared :refer $ performance-now
             triadica.vector :refer $ &v+ v-scale
             triadica.global :refer $ SceneTree
