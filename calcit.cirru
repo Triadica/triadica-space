@@ -5,7 +5,7 @@
   :entries $ {} $ :default
     {} (:description |) (:init-fn 'triadica.app.main/main!) (:mode :js) (:reload-fn 'triadica.app.main/reload!) (:target :browser)
       :feature-policy $ {}
-      :modules $ [] |touch-control/ |respo.calcit/ |quaternion/
+      :modules $ [] |touch-control/ |quaternion/
       :type-slots $ {}
   :files $ {}
     'triadica.alias $ %{} 'FileEntry
@@ -1315,7 +1315,7 @@
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
             if (js-nullish? build-errors)
-              do (respo.core/clear-cache!) (render-app!) (remove-watch! *store :change)
+              do (render-app!) (remove-watch! *store :change)
                 add-watch! *store :change $ fn (v _p) (render-app!)
                 replace-control-loop! 10 on-control-event
                 setup-mouse-events! canvas
@@ -3288,7 +3288,7 @@
                 touch-deviation $ noted |finger-not-very-accurate-on-pad-screen $ if mobile? 16 4
                 *hit-targets-buffer $ assert-type
                   ref $ []
-                  Ref $ List HitTarget
+                  Ref (List HitTarget) (:open :cache)
               traverse-tree @*objects-tree ([])
                 fn (obj coord)
                   hint-fn $ Fn SceneObject (List Number) (-> Unit) (:features :io :js-ffi :state)
@@ -3332,7 +3332,7 @@
                 touch-deviation $ noted |finger-not-very-accurate-on-pad-screen $ if mobile? 16 4
                 *hit-targets-buffer $ assert-type
                   ref $ []
-                  Ref $ List HitTarget
+                  Ref (List HitTarget) (:open :cache)
               traverse-tree @*objects-tree ([])
                 fn (obj coord)
                   hint-fn $ Fn SceneObject (List Number) (-> Unit) (:features :io :js-ffi :state)
@@ -3801,12 +3801,12 @@
         '*objects-buffer $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *objects-buffer ([])
           :examples $ []
-          :schema $ quote $ Ref (List RenderBuffer)
+          :schema $ quote $ Ref (List RenderBuffer) (:open :cache)
         '*objects-tree $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *objects-tree
             noted |tree-for-rendering-and-events $ SceneTree :group $ []
           :examples $ []
-          :schema $ quote $ Ref SceneTree
+          :schema $ quote $ Ref SceneTree (:open :cache)
         '*proxied-dispatch $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *proxied-dispatch
             fn (op data)
@@ -3815,6 +3815,7 @@
           :examples $ []
           :schema $ quote $ Ref
             Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
+            :open :cache
         'DispatchOp $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defenum DispatchOp (:action Tag)
             :state $ List Tag
@@ -3887,9 +3888,7 @@
           :schema $ quote $ Ref
             Map String $ List Number
         'css-debug $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defstyle css-debug
-            {} $ |$0 $ {} (:color :white) (:font-family |menlo,monospace) (:padding "|6px 8px") (:border-radius |6px) (:position :absolute) (:top 0) (:left 0) (:margin 0) (:font-size 10) (:line-height 1.5)
-              :background-color $ hsl 0 0 40 0.4
+          :code $ quote $ def css-debug "|color: white; font-family: menlo,monospace; padding: 6px 8px; border-radius: 6px; position: absolute; top: 0; left: 0; margin: 0; font-size: 10px; line-height: 1.5; background-color: hsla(0,0%,40%,0.4);"
           :examples $ []
           :schema $ quote String
         'hud-display $ %{} 'CodeEntry (:doc |)
@@ -3914,17 +3913,14 @@
                 let
                     el $ create-element |pre
                   element-set-attribute! el |id |debug
-                  element-set-attribute! el |class css-debug
+                  element-set-attribute! el |style css-debug
                   append-child! body el
                   , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns triadica.hud
-          :require
-            respo.css :refer $ defstyle
-            respo.util.format :refer $ hsl
-            js-ffi.browser :refer $ query-selector create-element element-set-attribute! append-child!
+          :require $ js-ffi.browser :refer $ query-selector create-element element-set-attribute! append-child!
     'triadica.math $ %{} 'FileEntry
       :defs $ {}
         'c-distance $ %{} 'CodeEntry (:doc |)
