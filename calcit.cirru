@@ -1266,11 +1266,14 @@
                 let
                     store @*store
                   reset! *store $ assoc store :states $ update-states (:states store) cursor data
+                  render-app!
               (:action tag)
                 if (= tag :city-spin)
-                  swap! *dirty-uniforms update :spin-city $ fn (x)
-                    hint-fn $ Fn Number $ -> Number
-                    + x $ * 0.01 $ .unwrap-or (any:downcast data Number) 0
+                  do
+                    swap! *dirty-uniforms update :spin-city $ fn (x)
+                      hint-fn $ Fn Number $ -> Number
+                      + x $ * 0.01 $ .unwrap-or (any:downcast data Number) 0
+                    paint-canvas!
                   let
                       store @*store
                       next $ match tag
@@ -1287,7 +1290,8 @@
                           (:none) None
                         _ $ do (js/console.warn "|unknown op" tag) None
                     match next
-                      (:some next-store) (reset! *store next-store)
+                      (:some next-store)
+                        do (reset! *store next-store) (render-app!)
                       (:none) &unit
             , &unit
           :examples $ []
@@ -1305,8 +1309,6 @@
             render-app!
             render-control!
             start-control-loop! 10 on-control-event
-            add-watch! *store :change $ fn (v _p) (render-app!)
-            add-watch! *dirty-uniforms :change $ fn (v _p) (paint-canvas!)
             calcit.js/set! js/window.onresize $ fn (event) (reset-canvas-size! canvas) (paint-canvas!)
             ; render-loop!
             setup-mouse-events! canvas
@@ -1315,10 +1317,7 @@
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
             if (js-nullish? build-errors)
-              do (render-app!) (remove-watch! *store :change)
-                add-watch! *store :change $ fn (v _p) (render-app!)
-                replace-control-loop! 10 on-control-event
-                setup-mouse-events! canvas
+              do (render-app!) (replace-control-loop! 10 on-control-event) (setup-mouse-events! canvas)
                 calcit.js/set! js/window.onresize $ fn (event) (reset-canvas-size! canvas) (paint-canvas!)
                 let
                     hud-ok $ js-cast hud! $ Fn String String (-> Unit) (:features :io :js-ffi)
@@ -3288,7 +3287,7 @@
                 touch-deviation $ noted |finger-not-very-accurate-on-pad-screen $ if mobile? 16 4
                 *hit-targets-buffer $ assert-type
                   ref $ []
-                  Ref (List HitTarget) (:open :cache)
+                  Ref $ List HitTarget
               traverse-tree @*objects-tree ([])
                 fn (obj coord)
                   hint-fn $ Fn SceneObject (List Number) (-> Unit) (:features :io :js-ffi :state)
@@ -3332,7 +3331,7 @@
                 touch-deviation $ noted |finger-not-very-accurate-on-pad-screen $ if mobile? 16 4
                 *hit-targets-buffer $ assert-type
                   ref $ []
-                  Ref (List HitTarget) (:open :cache)
+                  Ref $ List HitTarget
               traverse-tree @*objects-tree ([])
                 fn (obj coord)
                   hint-fn $ Fn SceneObject (List Number) (-> Unit) (:features :io :js-ffi :state)
@@ -3801,12 +3800,12 @@
         '*objects-buffer $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *objects-buffer ([])
           :examples $ []
-          :schema $ quote $ Ref (List RenderBuffer) (:open :cache)
+          :schema $ quote $ Ref (List RenderBuffer)
         '*objects-tree $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *objects-tree
             noted |tree-for-rendering-and-events $ SceneTree :group $ []
           :examples $ []
-          :schema $ quote $ Ref SceneTree (:open :cache)
+          :schema $ quote $ Ref SceneTree
         '*proxied-dispatch $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *proxied-dispatch
             fn (op data)
@@ -3815,7 +3814,6 @@
           :examples $ []
           :schema $ quote $ Ref
             Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
-            :open :cache
         'DispatchOp $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defenum DispatchOp (:action Tag)
             :state $ List Tag
