@@ -121,19 +121,22 @@ jobs:
         secret-id: ${{ secrets.COS_SECRET_ID }}
         secret-key: ${{ secrets.COS_SECRET_KEY }}
 
-    - name: Deploy to server
+    - name: Configure verified SSH host
       if: steps.production.outputs.current == 'true'
-      id: deploy
-      uses: Pendect/action-rsyncer@v2.0.0
       env:
-        DEPLOY_KEY: ${{secrets.rsync_private_key}}
-      with:
-        flags: '-avzr --progress'
-        options: ''
-        ssh_options: ''
-        src: 'dist/*'
-        dest: 'rsync-user@tiye.me:/web-assets/repo/${{ github.repository }}'
+        DEPLOY_KEY: ${{ secrets.rsync_private_key }}
+      run: |
+        set -euo pipefail
+        install -m 700 -d "$HOME/.ssh"
+        printf '%s\n' "$DEPLOY_KEY" > "$HOME/.ssh/deploy_key"
+        chmod 600 "$HOME/.ssh/deploy_key"
+        printf '%s\n' 'tiye.me ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINfDrFyoH0+6TL2+xhosnON6f0+/m9Iz8ydJLWMQQzsm' > "$HOME/.ssh/known_hosts"
+        chmod 600 "$HOME/.ssh/known_hosts"
 
-    - name: Display status from deploy
+    - name: Deploy web assets
       if: steps.production.outputs.current == 'true'
-      run: echo "${{ steps.deploy.outputs.status }}"
+      run: |
+        set -euo pipefail
+        rsync -avzr --progress \
+          -e "ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
+          dist/* "rsync-user@tiye.me:/web-assets/repo/${{ github.repository }}"
