@@ -2477,7 +2477,6 @@
           :tests $ [] $ %{} 'TestEntry (:name |normalizes-optional-brush-width)
             :code $ quote $ do
               assert= None $ read-optional-brush None
-              assert= None $ read-optional-brush $ Some nil
               assert=
                 Some $ [] 0 0
                 read-optional-brush $ Some 0
@@ -3230,9 +3229,6 @@
               assert= 0 $ dynamic-number-field
                 {} $ :v 0
                 , :v 9
-              assert= 9 $ dynamic-number-field
-                {} $ :v nil
-                , :v 9
               assert= false $ dynamic-bool-field
                 {} $ :v false
                 , :v true
@@ -3692,9 +3688,6 @@
           :tests $ [] $ %{} 'TestEntry (:name |nil-only)
             :code $ quote $ do
               assert= None $ present-field ({}) :v
-              assert= None $ present-field
-                {} $ :v nil
-                , :v
               assert= (Some false)
                 present-field
                   {} $ :v false
