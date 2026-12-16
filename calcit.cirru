@@ -69,9 +69,11 @@
           :examples $ []
           :schema $ quote $ Fn Tag T (-> PackedValue) (:generics T)
         'group $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn group (options & children) (SceneTree :group children)
+          :code $ quote $ defmacro group (options & children)
+            quasiquote $ SceneTree :group $ [] ~@children
           :examples $ []
-          :schema $ quote $ Fn (Map Tag V) (& SceneTree) (-> SceneTree) (:generics V)
+          :schema $ quote $ Macro Syntax (& Syntax)
+            -> $ Expr SceneTree
         'object $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn object (spec)
             let
@@ -3026,11 +3028,10 @@
                   let
                       dir $ if (ends-with? calcit-dirname |/) calcit-dirname $ str calcit-dirname |/
                     str dir |shaders/ name
-              read-file shader
+              quasiquote $ include-text ~shader
           :examples $ []
           :schema $ quote $ Macro Syntax
             -> $ Expr String
-            :capabilities :fs-read
         'mobile? $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def mobile? (detect-mobile?)
           :examples $ []
@@ -4142,20 +4143,25 @@
                 from-v3 $ to-v3 $ [] 1 2 3
             :tags $ #{} :unit :vector
         'v+ $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn v+ (& xs)
-            foldl xs ([] 0 0 0)
-              fn (acc x) (&v+ acc x)
+          :code $ quote $ defmacro v+ (& xs)
+            match (destruct-list xs)
+              (:none)
+                quote $ [] 0 0 0
+              (:some head tail)
+                foldl tail head $ fn (acc item)
+                  hint-fn $ Fn Syntax Syntax $ -> Syntax
+                  quasiquote $ triadica.vector/&v+ ~acc ~item
           :examples $ []
-          :schema $ quote $ Fn
-            & $ List Number
-            -> $ List Number
+          :schema $ quote $ Macro (& Syntax)
+            -> $ Expr $ List Number
         'v- $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn v- (x & xs)
-            foldl xs x $ fn (acc item) (&v- acc item)
+          :code $ quote $ defmacro v- (x & xs)
+            foldl xs x $ fn (acc item)
+              hint-fn $ Fn Syntax Syntax $ -> Syntax
+              quasiquote $ triadica.vector/&v- ~acc ~item
           :examples $ []
-          :schema $ quote $ Fn (List Number)
-            & $ List Number
-            -> $ List Number
+          :schema $ quote $ Macro Syntax (& Syntax)
+            -> $ Expr $ List Number
         'v-cross $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn v-cross (a b)
             from-v3 $ qv/v-cross (to-v3 a) (to-v3 b)
