@@ -54,7 +54,7 @@
             match tree
               (List xs)
                 foldl xs 0 $ fn (acc item)
-                  hint-fn $ Fn Number PackedTree $ -> Number
+                  fn-type $ Fn Number PackedTree $ -> Number
                   + acc $ count-packed-tree item
               (Map _m) 1
           :examples $ []
@@ -110,7 +110,7 @@
                           counter $ ref 0
                           widths $ foldl names ({})
                             fn (acc name)
-                              hint-fn $ Fn (Map Tag Number) Tag $ -> (Map Tag Number)
+                              fn-type $ Fn (Map Tag Number) Tag $ -> (Map Tag Number)
                               assoc acc name $ packed-width $ .unwrap (get g0 name)
                         &doseq (name names)
                           let
@@ -296,7 +296,7 @@
                 comp-slider
                   slider-props $ [] 200 0 0
                   fn (data d!)
-                    hint-fn $ Fn (List Number)
+                    fn-type $ Fn (List Number)
                       Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
                       -> Unit
                       :features :io :js-ffi :state
@@ -342,7 +342,7 @@
                       angle1 $ / (* 2 &PI) ball-size
                     -> (range ball-size)
                       map $ fn (j)
-                        hint-fn $ Fn Number $ ->
+                        fn-type $ Fn Number $ ->
                           List $ Map Tag PackedValue
                         let
                             v0 $ []
@@ -378,12 +378,12 @@
                   map $ fn (firework-idx)
                     -> (fibo-grid-range 120)
                       map $ fn (v)
-                        hint-fn $ Fn (List Number)
+                        fn-type $ Fn (List Number)
                           -> $ List Number
                           :features :js-ffi
                         &v+ v $ [] (rand-shift-num 0 seed) (rand-shift-num 0 seed) (rand-shift-num 0 seed)
                       map-indexed $ fn (bunch-idx direction)
-                        hint-fn $ Fn Number (List Number)
+                        fn-type $ Fn Number (List Number)
                           -> $ List $ List (Map Tag PackedValue)
                         -> (range 30)
                           map $ fn (spark-idx)
@@ -392,7 +392,7 @@
                                 {} (:firework_idx firework-idx) (:bunch_idx bunch-idx) (:direction direction) (:hex_idx hex-idx) (:spark_idx spark-idx)
                                 Map Tag PackedValue
                 assoc :get-uniforms $ Some $ fn ()
-                  hint-fn $ Fn (-> JsObject) (:features :js-ffi)
+                  fn-type $ Fn (-> JsObject) (:features :js-ffi)
                   calcit.js/&js-object :time $ performance-now
           :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :js-ffi)
@@ -402,7 +402,7 @@
               object-spec :triangles (inline-shader |fireworks.vert) (inline-shader |fireworks.frag)
               assoc :packed-attrs $ Some $ -> (range 60)
                 map $ fn (i)
-                  hint-fn $ Fn Number
+                  fn-type $ Fn Number
                     -> $ List $ List
                       List $ Map Tag PackedValue
                     :features :js-ffi
@@ -412,7 +412,7 @@
                     noted size $ rand-between-num 8 32
                     noted seconds $ rand-between-num 6 12
               assoc :get-uniforms $ Some $ fn ()
-                hint-fn $ Fn (-> JsObject) (:features :js-ffi)
+                fn-type $ Fn (-> JsObject) (:features :js-ffi)
                 calcit.js/&js-object :time $ &* 0.001 $ performance-now
           :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :js-ffi)
@@ -432,7 +432,7 @@
                         , 2
                     , 49
                 map $ fn (xy)
-                  hint-fn $ Fn (List Number)
+                  fn-type $ Fn (List Number)
                     -> $ List $ List (Map Tag PackedValue)
                   -> (range 30)
                     map $ fn (phase)
@@ -448,7 +448,7 @@
                           [] 0 1 2 0 2 3 0 3 4 0 4 1
                           fn (d) (assoc data :pointer d)
               assoc :get-uniforms $ Some $ fn ()
-                hint-fn $ Fn (-> JsObject) (:features :js-ffi)
+                fn-type $ Fn (-> JsObject) (:features :js-ffi)
                 calcit.js/&js-object :time $ &* 0.1 $ performance-now
           :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :js-ffi)
@@ -459,7 +459,7 @@
               assoc :packed-attrs $ Some $ assert-type
                 -> (range 200)
                   map $ fn (i)
-                    hint-fn $ Fn Number $ -> PackedTree
+                    fn-type $ Fn Number $ -> PackedTree
                     []
                       assert-type
                         []
@@ -477,7 +477,7 @@
                         , PackedTree
                 , PackedTree
               assoc :get-uniforms $ Some $ fn ()
-                hint-fn $ Fn (-> JsObject) (:features :js-ffi)
+                fn-type $ Fn (-> JsObject) (:features :js-ffi)
                 calcit.js/&js-object :time $ &* 0.00737 $ performance-now
           :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :js-ffi)
@@ -488,14 +488,14 @@
                 inc $ negate n
                 , n
               mapcat $ fn (idx)
-                hint-fn $ Fn Number $ ->
+                fn-type $ Fn Number $ ->
                   List $ List Number
                 ->
                   range
                     inc $ negate n
                     , n
                   map $ fn (y-idx)
-                    hint-fn $ Fn Number $ -> (List Number)
+                    fn-type $ Fn Number $ -> (List Number)
                     [] idx y-idx
           :examples $ []
           :schema $ quote $ Fn Number
@@ -542,18 +542,18 @@
                 item-count 30
                 grid $ -> (range item-count)
                   mapcat $ fn (i)
-                    hint-fn $ Fn Number $ ->
+                    fn-type $ Fn Number $ ->
                       List $ List Number
                     -> (range 4)
                       mapcat $ fn (k)
-                        hint-fn $ Fn Number $ ->
+                        fn-type $ Fn Number $ ->
                           List $ List Number
                         -> (range item-count)
                           map $ fn (j) ([] i k j)
               object $ ->
                 object-spec :triangles (inline-shader |lamps.vert) (inline-shader |lamps.frag)
                 assoc :get-uniforms $ Some $ fn ()
-                  hint-fn $ Fn (-> JsObject) (:features :js-ffi)
+                  fn-type $ Fn (-> JsObject) (:features :js-ffi)
                   calcit.js/&js-object :time $ &* 0.0001 $ performance-now
                 assoc :packed-attrs $ Some $ -> grid
                   map $ fn (position)
@@ -624,7 +624,7 @@
                 filter $ fn (xy)
                   < (xy-length xy) 20
                 map $ fn (xy)
-                  hint-fn $ Fn (List Number)
+                  fn-type $ Fn (List Number)
                     -> $ List $ Map Tag (List Number)
                   let[] (x y) xy $ []
                     {}
@@ -644,7 +644,7 @@
                     petal-size 16
                   -> (range petal-size) (map render-rose-petal)
                 assoc :get-uniforms $ Some $ fn ()
-                  hint-fn $ Fn (-> JsObject) (:features :js-ffi)
+                  fn-type $ Fn (-> JsObject) (:features :js-ffi)
                   calcit.js/&js-object :time $ &* 0.001 $ performance-now
               object $ ->
                 object-spec :triangles (inline-shader |rose-stem.vert) (inline-shader |rose-stem.frag)
@@ -713,10 +713,10 @@
             let
                 xs $ range (negate x) (inc x)
               -> xs $ mapcat $ fn (i)
-                hint-fn $ Fn Number $ ->
+                fn-type $ Fn Number $ ->
                   List $ List Number
                 -> xs $ map $ fn (j)
-                  hint-fn $ Fn Number $ -> (List Number)
+                  fn-type $ Fn Number $ -> (List Number)
                   [] j i
           :examples $ []
           :schema $ quote $ Fn Number
@@ -740,7 +740,7 @@
                         ->
                           range (negate side) side
                           map $ fn (di)
-                            hint-fn $ Fn Number $ ->
+                            fn-type $ Fn Number $ ->
                               List $ Map Tag PetalField
                             let
                                 angle-perp $ + angle $ * 0.5 &PI
@@ -828,7 +828,7 @@
                 map $ fn (ring-idx)
                   -> (range sector-size)
                     map $ fn (sector-idx)
-                      hint-fn $ Fn Number $ ->
+                      fn-type $ Fn Number $ ->
                         List $ Map Tag $ List Number
                       let
                           this-radian $ * center-y-radian $ / ring-idx ring-size
@@ -924,7 +924,7 @@
                 z 4
                 n steps
               ; println |trace x y z n
-              hint-fn $ Fn
+              fn-type $ Fn
                 List $ Map Tag triadica.alias/PackedValue
                 , Number Number Number Number $ ->
                   List $ Map Tag triadica.alias/PackedValue
@@ -997,7 +997,7 @@
                         drag-point-props $ :p1 store
                         , :ignore-moving? false
                       fn (p d!)
-                        hint-fn $ Fn (List Number)
+                        fn-type $ Fn (List Number)
                           Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
                           -> Unit
                           :features :io :js-ffi :state
@@ -1008,7 +1008,7 @@
                         assoc :size 10
                         assoc :color $ [] 0.24 0.8 0.5
                       fn (e d!)
-                        hint-fn $ Fn js-ffi.browser/MouseEventHost
+                        fn-type $ Fn js-ffi.browser/MouseEventHost
                           Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
                           -> Unit
                           :features :io :js-ffi :state
@@ -1029,7 +1029,7 @@
                   comp-tabs tab-entries
                     TabsProps :position ([] -40 0 0) :selected $ Some $ :tab store
                     fn (key d!)
-                      hint-fn $ Fn Tag
+                      fn-type $ Fn Tag
                         Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
                         -> Unit
                         :features :io :js-ffi :state
@@ -1066,7 +1066,7 @@
                     SegmentTree :leaf $ SegmentLine :from ([] 100 0 0) :to ([] 100 0 100) :color-index None :width None
                   SegmentTree :branch $ -> (fibo-grid-range 30)
                     map $ fn (p)
-                      hint-fn $ Fn (List Number) (-> SegmentTree)
+                      fn-type $ Fn (List Number) (-> SegmentTree)
                       SegmentTree :leaf $ SegmentLine :from ([] 0 0 0) :to (v-scale p 40) :color-index None :width None
                   SegmentTree :leaf $ SegmentLine :from ([] 0 100 0) :to
                     v+ ([] 0 100 0)
@@ -1083,7 +1083,7 @@
                         b p1
                         c p2
                         n 160
-                      hint-fn $ Fn (List SegmentTree) (List Number) (List Number) (List Number) Number $ -> (List SegmentTree)
+                      fn-type $ Fn (List SegmentTree) (List Number) (List Number) (List Number) Number $ -> (List SegmentTree)
                       if (<= n 0) acc $ recur
                         conj acc $ SegmentTree :branch $ []
                           SegmentTree :leaf $ SegmentLine :from a :to b :color-index None :width None
@@ -1273,7 +1273,7 @@
                 if (= tag :city-spin)
                   do
                     swap! *dirty-uniforms update :spin-city $ fn (x)
-                      hint-fn $ Fn Number $ -> Number
+                      fn-type $ Fn Number $ -> Number
                       + x $ * 0.01 $ .unwrap-or (any:downcast data Number) 0
                     paint-canvas!
                   let
@@ -1377,7 +1377,7 @@
                 geo $ ->
                   range $ + 1 size
                   mapcat $ fn (i)
-                    hint-fn $ Fn Number $ ->
+                    fn-type $ Fn Number $ ->
                       List $ List Number
                     map
                       range $ + 1 size
@@ -1385,19 +1385,19 @@
                         -> ([] i 0 j)
                           map $ fn (p) (* p 600)
                           update 1 $ fn (y)
-                            hint-fn $ Fn Number $ -> Number
+                            fn-type $ Fn Number $ -> Number
                             - y 1000
                           update 2 $ fn (z)
-                            hint-fn $ Fn Number $ -> Number
+                            fn-type $ Fn Number $ -> Number
                             - z 1000
                 indices $ -> (range size)
                   mapcat $ fn (i)
-                    hint-fn $ Fn Number $ ->
+                    fn-type $ Fn Number $ ->
                       List $ List Number
                     map (range size)
                       fn (j) ([] i j)
                   mapcat $ fn (point)
-                    hint-fn $ Fn (List Number)
+                    fn-type $ Fn (List Number)
                       -> $ List Number
                     let[] (i j) point $ let
                         from $ + j $ * (+ 1 size) i
@@ -1423,7 +1423,7 @@
                 dpy 0.8
                 geo $ -> vs
                   mapcat $ fn (i)
-                    hint-fn $ Fn Number $ ->
+                    fn-type $ Fn Number $ ->
                       List $ List Number
                     let
                         ri $ + 40 $ * dr i
@@ -1440,13 +1440,13 @@
                   prepend $ [] 0 0 0
                 indices $ -> vs $ mapcat
                   fn (i)
-                    hint-fn $ Fn Number $ -> (List Number)
+                    fn-type $ Fn Number $ -> (List Number)
                     let
                         v $ * i 2
                       [] v (+ v 1) (+ v 2)
                 radius-bounds $ -> vs $ mapcat
                   fn (i)
-                    hint-fn $ Fn Number $ -> (List Number)
+                    fn-type $ Fn Number $ -> (List Number)
                     let
                         v $ + 40 $ * dr i
                       [] v v v
@@ -1733,7 +1733,7 @@
                 seed $ [] ([] 4 1) ([] 5 1) ([] 6 2) ([] 8 1) ([] 9 3) ([] 12 1) ([] 13 1) ([] 14 2) ([] 16 2)
                 units 20
                 data $ mapcat seed $ fn (pair)
-                  hint-fn $ Fn (List Number)
+                  fn-type $ Fn (List Number)
                     -> $ List SpinCityVertex
                   let
                       radius $ .unwrap $ nth pair 0
@@ -1753,7 +1753,7 @@
                   :angle $ map data $ fn (vertex) (:angle vertex)
                   :index $ map data $ fn (vertex) (:index vertex)
                 assoc :get-uniforms $ Some $ fn ()
-                  hint-fn $ Fn (-> JsObject) (:features :js-ffi)
+                  fn-type $ Fn (-> JsObject) (:features :js-ffi)
                   calcit.js/&js-object :citySpin $ .unwrap-or (get @*dirty-uniforms :spin-city) 0
           :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :js-ffi :state)
@@ -1775,14 +1775,14 @@
                 assoc :indices $ Some indices
                 assoc :hit-region $ Some $ -> (hit-region position 20)
                   assoc :on-hit $ Some $ fn (e d!)
-                    hint-fn $ Fn js-ffi.browser/MouseEventHost
+                    fn-type $ Fn js-ffi.browser/MouseEventHost
                       Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
                       -> Unit
                       :features :io :js-ffi :state
                     d! (DispatchOp :action :cube-right) (any:box 0)
                     , &unit
                   assoc :on-mousedown $ Some $ fn (e d!)
-                    hint-fn $ Fn js-ffi.browser/MouseEventHost
+                    fn-type $ Fn js-ffi.browser/MouseEventHost
                       Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
                       -> Unit
                       :features :io :js-ffi :state
@@ -1790,7 +1790,7 @@
                     reset! *prev-mouse-x $ e :client-x
                     , &unit
                   assoc :on-mousemove $ Some $ fn (e d!)
-                    hint-fn $ Fn js-ffi.browser/MouseEventHost
+                    fn-type $ Fn js-ffi.browser/MouseEventHost
                       Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
                       -> Unit
                       :features :io :js-ffi :state
@@ -1802,7 +1802,7 @@
                       reset! *prev-mouse-x x
                     , &unit
                   assoc :on-mouseup $ Some $ fn (e d!)
-                    hint-fn $ Fn js-ffi.browser/MouseEventHost
+                    fn-type $ Fn js-ffi.browser/MouseEventHost
                       Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
                       -> Unit
                       :features :io :js-ffi :state
@@ -1890,15 +1890,15 @@
                 let
                     points $ build-strip-points (:from segment) (:to segment) step gravity
                   -> points $ map $ fn (position)
-                    hint-fn $ Fn (List Number) (-> StripMesh)
+                    fn-type $ Fn (List Number) (-> StripMesh)
                     -> hexagon-shape $ map $ fn (idx)
-                      hint-fn $ Fn Number $ -> StripMesh
+                      fn-type $ Fn Number $ -> StripMesh
                       assert-type
                         {} (:position position) (:direction idx)
                         Map Tag triadica.alias/PackedValue
               (List segments)
                 .map segments $ fn (segment)
-                  hint-fn $ Fn StripSource $ -> StripMesh
+                  fn-type $ Fn StripSource $ -> StripMesh
                   assemble-strip-lines segment hexagon-shape step gravity
           :examples $ []
           :schema $ quote $ Fn StripSource (List Number) Number (List Number)
@@ -1945,7 +1945,7 @@
                   .unwrap-or (:fragment-shader options) (inline-shader |strip-light.frag)
                 assoc :packed-attrs $ Some $ assemble-strip-lines lines hexagon-shape step gravity
                 assoc :get-uniforms $ Some $ fn ()
-                  hint-fn $ Fn (-> JsObject) (:features :js-ffi)
+                  fn-type $ Fn (-> JsObject) (:features :js-ffi)
                   calcit.js/&js-object :u_color (calcit.js/to-js-data color) :u_offset offset :u_dot_radius dot-radius
           :examples $ []
           :schema $ quote $ Fn StripLightProps (-> SceneTree) (:features :io :js-ffi)
@@ -2016,14 +2016,14 @@
                   .unwrap-or (:fragment-shader props) (inline-shader |drag-point.frag)
                 assoc :hit-region $ Some $ assoc (hit-region position size) :on-hit
                   Some $ fn (e d!)
-                    hint-fn $ Fn js-ffi.browser/MouseEventHost
+                    fn-type $ Fn js-ffi.browser/MouseEventHost
                       Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
                       -> Unit
                       :features :io :js-ffi :state
                     on-click e d!
                 assoc :packed-attrs $ Some $ -> indices
                   map $ fn (i)
-                    hint-fn $ Fn Number $ -> (Map Tag PackedValue)
+                    fn-type $ Fn Number $ -> (Map Tag PackedValue)
                     {}
                       :position $ ->
                         .unwrap $ nth geo i
@@ -2048,7 +2048,7 @@
                 color $ :color props
                 indices $ [] 0 5 2 1 4 2 1 5 3 0 4 3
                 handle-drag! $ fn (x y d!)
-                  hint-fn $ Fn Number Number
+                  fn-type $ Fn Number Number
                     Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
                     -> Unit
                     :features :io :js-ffi :state
@@ -2076,7 +2076,7 @@
                         &/ screen_scale scale-radio
                       , d!
                 on-down $ fn (e d!)
-                  hint-fn $ Fn js-ffi.browser/MouseEventHost
+                  fn-type $ Fn js-ffi.browser/MouseEventHost
                     Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
                     -> Unit
                     :features :io :js-ffi :state
@@ -2086,7 +2086,7 @@
                     reset! *drag-cache $ {} (:x x) (:y y)
                   , &unit
                 on-move-ev $ fn (e d!)
-                  hint-fn $ Fn js-ffi.browser/MouseEventHost
+                  fn-type $ Fn js-ffi.browser/MouseEventHost
                     Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
                     -> Unit
                     :features :io :js-ffi :state
@@ -2097,7 +2097,7 @@
                     reset! *drag-cache $ {} (:x x) (:y y)
                   , &unit
                 on-up $ fn (e d!)
-                  hint-fn $ Fn js-ffi.browser/MouseEventHost
+                  fn-type $ Fn js-ffi.browser/MouseEventHost
                     Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
                     -> Unit
                     :features :io :js-ffi :state
@@ -2116,7 +2116,7 @@
                   assoc :on-mousemove $ if ignore-moving? None $ Some on-move-ev
                 assoc :packed-attrs $ Some $ -> indices
                   map $ fn (i)
-                    hint-fn $ Fn Number $ -> (Map Tag PackedValue)
+                    fn-type $ Fn Number $ -> (Map Tag PackedValue)
                     {}
                       :position $ ->
                         .unwrap $ nth geo i
@@ -2140,7 +2140,7 @@
                 color $ :color props
                 indices $ [] 0 5 2 1 4 2 1 5 3 0 4 3
                 handle-drag! $ fn (x y d!)
-                  hint-fn $ Fn Number Number
+                  fn-type $ Fn Number Number
                     Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
                     -> Unit
                     :features :io :js-ffi :state
@@ -2152,7 +2152,7 @@
                         , y
                     on-move ([] dx dy) d!
                 on-down $ fn (e d!)
-                  hint-fn $ Fn js-ffi.browser/MouseEventHost
+                  fn-type $ Fn js-ffi.browser/MouseEventHost
                     Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
                     -> Unit
                     :features :io :js-ffi :state
@@ -2162,7 +2162,7 @@
                     reset! *drag-cache $ {} (:x x) (:y y)
                   , &unit
                 on-move-ev $ fn (e d!)
-                  hint-fn $ Fn js-ffi.browser/MouseEventHost
+                  fn-type $ Fn js-ffi.browser/MouseEventHost
                     Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
                     -> Unit
                     :features :io :js-ffi :state
@@ -2173,7 +2173,7 @@
                     reset! *drag-cache $ {} (:x x) (:y y)
                   , &unit
                 on-up $ fn (e d!)
-                  hint-fn $ Fn js-ffi.browser/MouseEventHost
+                  fn-type $ Fn js-ffi.browser/MouseEventHost
                     Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
                     -> Unit
                     :features :io :js-ffi :state
@@ -2192,7 +2192,7 @@
                   assoc :on-mouseup $ Some on-up
                 assoc :packed-attrs $ Some $ -> indices
                   map $ fn (i)
-                    hint-fn $ Fn Number $ -> (Map Tag PackedValue)
+                    fn-type $ Fn Number $ -> (Map Tag PackedValue)
                     {}
                       :position $ ->
                         .unwrap $ nth geo i
@@ -2400,7 +2400,7 @@
                   (:multi curves)
                     assert-type
                       map curves $ fn (child)
-                        hint-fn $ Fn
+                        fn-type $ Fn
                           List $ Map Tag PackedValue
                           -> $ List $ List
                             List $ Map Tag PackedValue
@@ -2427,7 +2427,7 @@
                   (:multi curves)
                     assert-type
                       map curves $ fn (child)
-                        hint-fn $ Fn
+                        fn-type $ Fn
                           List $ Map Tag PackedValue
                           -> $ List $ List
                             List $ Map Tag PackedValue
@@ -2623,7 +2623,7 @@
                   .unwrap-or (:fragment-shader options) (inline-shader |segments.frag)
                 assoc :packed-attrs $ Some $ traverse-lines segments
                   fn (segment)
-                    hint-fn $ Fn SegmentLine $ -> triadica.comp.bunch/StripMesh
+                    fn-type $ Fn SegmentLine $ -> triadica.comp.bunch/StripMesh
                     let
                         from $ :from segment
                         to $ :to segment
@@ -2652,7 +2652,7 @@
                 assoc :packed-attrs $ Some $ let
                     size $ .len curves
                   map-indexed curves $ fn (idx c)
-                    hint-fn $ Fn Number
+                    fn-type $ Fn Number
                       List $ Map Tag PackedValue
                       -> $ List $ List (Map Tag PackedValue)
                     build-curve-points c $ &/ idx size
@@ -2677,7 +2677,7 @@
               (:leaf seg) (f seg)
               (:branch children)
                 map children $ fn (child)
-                  hint-fn $ Fn SegmentTree $ -> triadica.comp.bunch/StripMesh
+                  fn-type $ Fn SegmentTree $ -> triadica.comp.bunch/StripMesh
                   traverse-lines child f
           :examples $ []
           :schema $ quote $ Fn SegmentTree
@@ -2714,7 +2714,7 @@
                   object-spec :triangles (inline-shader |stitch-bg.vert) (inline-shader |stitch-bg.frag)
                   assoc :packed-attrs $ Some $ map-indexed chars
                     fn (idx c)
-                      hint-fn $ Fn Number Number $ ->
+                      fn-type $ Fn Number Number $ ->
                         List $ Map Tag PackedValue
                       ->
                         [] ([] 0 0 0) ([] 1 0 0) ([] 1 -1 0) ([] 0 0 0) ([] 1 -1 0) ([] 0 -1 0)
@@ -2729,7 +2729,7 @@
                   object-spec :triangles (inline-shader |stitch-line.vert) (inline-shader |stitch-line.frag)
                   assoc :packed-attrs $ Some $ map-indexed chars
                     fn (idx c)
-                      hint-fn $ Fn Number Number $ ->
+                      fn-type $ Fn Number Number $ ->
                         List $ Map Tag PackedValue
                       let
                           pattern $ assert-type
@@ -2770,11 +2770,11 @@
                 shift 0.2
               -> (range 4)
                 mapcat $ fn (i)
-                  hint-fn $ Fn Number $ ->
+                  fn-type $ Fn Number $ ->
                     List $ Map Tag PackedValue
                   -> (range 4)
                     mapcat $ fn (j)
-                      hint-fn $ Fn Number $ ->
+                      fn-type $ Fn Number $ ->
                         List $ Map Tag PackedValue
                       let
                           base $ []
@@ -2891,14 +2891,14 @@
                 selected $ :selected props
               group ({}) & $ -> entries $ map-indexed
                 fn (idx entry)
-                  hint-fn $ Fn Number TabEntry (-> SceneTree) (:features :js-ffi)
+                  fn-type $ Fn Number TabEntry (-> SceneTree) (:features :js-ffi)
                   let
                       key $ :key entry
                       position $ &v+ base-position $ :position entry
                       geo dice-shape-points
                       indices $ [] 0 5 2 1 4 2 1 5 3 0 4 3
                       on-hit-fn $ fn (e d!)
-                        hint-fn $ Fn js-ffi.browser/MouseEventHost
+                        fn-type $ Fn js-ffi.browser/MouseEventHost
                           Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
                           -> Unit
                           :features :io :js-ffi :state
@@ -3184,13 +3184,13 @@
             let
                 p0 $ .unwrap-or (.first points) ([])
                 pps $ mapcat points $ fn (p)
-                  hint-fn $ Fn (List Number)
+                  fn-type $ Fn (List Number)
                     -> $ List Number
                   , p
                 num $ .len p0
                 position-array $ expect-object |twgl.createAugmentedTypedArray $ .!createAugmentedTypedArray twgl/primitives num (.len points)
               map-indexed pps $ fn (idx x)
-                hint-fn $ Fn Number Number (-> Number) (:features :js-ffi)
+                fn-type $ Fn Number Number (-> Number) (:features :js-ffi)
                 calcit.js/aset position-array idx x
               , position-array
           :examples $ []
@@ -3203,7 +3203,7 @@
             let
                 position-array $ js-ffi.contract/expect-object |twgl.createAugmentedTypedArray $ .!createAugmentedTypedArray twgl/primitives 1 (.len points)
               map-indexed points $ fn (idx x)
-                hint-fn $ Fn Number Number (-> Number) (:features :js-ffi)
+                fn-type $ Fn Number Number (-> Number) (:features :js-ffi)
                 calcit.js/aset position-array idx x
               , position-array
           :examples $ []
@@ -3287,7 +3287,7 @@
                   Ref $ List HitTarget
               traverse-tree @*objects-tree ([])
                 fn (obj coord)
-                  hint-fn $ Fn SceneObject (List Number) (-> Unit) (:features :io :js-ffi :state)
+                  fn-type $ Fn SceneObject (List Number) (-> Unit) (:features :io :js-ffi :state)
                   match (:hit-region obj)
                     (:none) &unit
                     (:some region)
@@ -3331,7 +3331,7 @@
                   Ref $ List HitTarget
               traverse-tree @*objects-tree ([])
                 fn (obj coord)
-                  hint-fn $ Fn SceneObject (List Number) (-> Unit) (:features :io :js-ffi :state)
+                  fn-type $ Fn SceneObject (List Number) (-> Unit) (:features :io :js-ffi :state)
                   match (:hit-region obj)
                     (:none) &unit
                     (:some region)
@@ -3431,14 +3431,14 @@
               reset! *proxied-dispatch dispatch!
               traverse-tree tree ([])
                 fn (obj coord)
-                  hint-fn $ Fn SceneObject (List Number) (-> Unit) (:features :io :js-ffi :state)
+                  fn-type $ Fn SceneObject (List Number) (-> Unit) (:features :io :js-ffi :state)
                   let
                       vs $ :vertex-shader obj
                       fs $ :fragment-shader obj
                       program $ cached-build-program gl vs fs
                       buffer $ twgl/createBufferInfoFromArrays gl $ .unwrap-or (:arrays obj) (calcit.js/&js-object)
                     swap! *objects-buffer conj $ triadica.global/RenderBuffer :program (expect-object |object.program program) :buffer (expect-object |object.buffer buffer) :draw-mode (:draw-mode obj) :uniforms $ fn (uniforms)
-                      hint-fn $ Fn JsObject (-> JsObject) (:features :js-ffi)
+                      fn-type $ Fn JsObject (-> JsObject) (:features :js-ffi)
                       object-uniforms obj uniforms
                   , &unit
           :examples $ []
@@ -3474,7 +3474,7 @@
             loop
                 node tree
                 remaining path
-              hint-fn $ Fn SceneTree (List Number)
+              fn-type $ Fn SceneTree (List Number)
                 -> $ Option SceneTree
               match (.first remaining)
                 (:none) (Some node)
@@ -3516,7 +3516,7 @@
             :code $ quote $ let
                 values $ ref $ assert-type ([]) (List Number)
                 write! $ fn (value)
-                  hint-fn $ Fn Number $ -> Unit
+                  fn-type $ Fn Number $ -> Unit
                   swap! values append value
                   , &unit
                 input $ decode-map-as
@@ -3580,7 +3580,7 @@
           :code $ quote $ defn paint-canvas! ()
             when (not @*paint-pending?) (reset! *paint-pending? true)
               js-ffi.browser/request-animation-frame! $ fn (timestamp)
-                hint-fn $ Fn Number (-> Unit) (:features :js-ffi)
+                fn-type $ Fn Number (-> Unit) (:features :js-ffi)
                 reset! *paint-pending? false
                 let
                     gl $ .unwrap @*gl-context
@@ -3728,7 +3728,7 @@
               (:group children)
                 do
                   map-indexed children $ fn (idx child)
-                    hint-fn $ Fn Number SceneTree (-> Unit) (:features :io :js-ffi :state)
+                    fn-type $ Fn Number SceneTree (-> Unit) (:features :io :js-ffi :state)
                     traverse-tree child (conj coord idx) cb
                   , &unit
           :examples $ []
@@ -3762,7 +3762,7 @@
                 (:none) (assert= true false)
         'window-number $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn window-number (value fallback)
-            hint-fn $ Fn (JsNullish JsObject) Number (-> Number) (:features :js-ffi)
+            fn-type $ Fn (JsNullish JsObject) Number (-> Number) (:features :js-ffi)
             if (js-present? value) (expect-number |window-number value) fallback
           :examples $ []
           :schema $ quote $ Fn (JsNullish JsObject) Number (-> Number) (:features :js-ffi)
@@ -3803,7 +3803,7 @@
         '*proxied-dispatch $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *proxied-dispatch
             fn (op data)
-              hint-fn $ Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
+              fn-type $ Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
               println "|not rendered yet"
           :examples $ []
           :schema $ quote $ Ref
@@ -3958,7 +3958,7 @@
                 cos-d $ cos angle
                 sin-d $ sin angle
               defn rotate-3d-apply (p)
-                hint-fn $ Fn (List Number)
+                fn-type $ Fn (List Number)
                   -> $ List Number
                   :features :io
                 let
@@ -4149,7 +4149,7 @@
                 quote $ [] 0 0 0
               (:some head tail)
                 foldl tail head $ fn (acc item)
-                  hint-fn $ Fn Syntax Syntax $ -> Syntax
+                  fn-type $ Fn Syntax Syntax $ -> Syntax
                   quasiquote $ triadica.vector/&v+ ~acc ~item
           :examples $ []
           :schema $ quote $ Macro (& Syntax)
@@ -4157,7 +4157,7 @@
         'v- $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defmacro v- (x & xs)
             foldl xs x $ fn (acc item)
-              hint-fn $ Fn Syntax Syntax $ -> Syntax
+              fn-type $ Fn Syntax Syntax $ -> Syntax
               quasiquote $ triadica.vector/&v- ~acc ~item
           :examples $ []
           :schema $ quote $ Macro Syntax (& Syntax)
