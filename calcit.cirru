@@ -3,14 +3,12 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |triadica
   :entries $ {} $ :default
-    {} (:description |) (:init-fn 'triadica.app.main/main!) (:mode :js) (:reload-fn 'triadica.app.main/reload!) (:target :browser)
-      :feature-policy $ {}
+    {} (:init-fn 'triadica.app.main/main!) (:mode :js) (:reload-fn 'triadica.app.main/reload!) (:target :browser)
       :modules $ [] |touch-control/ |quaternion/
-      :type-slots $ {}
   :files $ {}
     'triadica.alias $ %{} 'FileEntry
       :defs $ {}
-        'ObjectSpec $ %{} 'CodeEntry (:doc |)
+        'ObjectSpec $ %{} 'CodeEntry
           :code $ quote $ defstruct ObjectSpec (:draw-mode Tag) (:vertex-shader String) (:fragment-shader String)
             :points $ Option $ List (List Number)
             :indices $ Option $ List Number
@@ -18,18 +16,15 @@
             :packed-attrs $ Option PackedTree
             :get-uniforms $ Option $ Fn (-> JsObject) (:features :js-ffi)
             :hit-region $ Option HitRegion
-          :examples $ []
           :schema $ quote StructDef
-        'PackedTree $ %{} 'CodeEntry (:doc |)
+        'PackedTree $ %{} 'CodeEntry
           :code $ quote $ defunion PackedTree (Map Tag PackedValue) (List PackedTree)
-          :examples $ []
           :schema $ quote UnionDef
         'PackedValue $ %{} 'CodeEntry
           :doc "|One attribute value in `:packed-attrs`: a scalar, or a vector of 1 to 3 numbers."
           :code $ quote $ defunion PackedValue Number (List Number)
-          :examples $ []
           :schema $ quote UnionDef
-        'build-packed-attrs $ %{} 'CodeEntry (:doc |)
+        'build-packed-attrs $ %{} 'CodeEntry
           :code $ quote $ defn build-packed-attrs (data collect!)
             match data
               (List items)
@@ -45,18 +40,16 @@
                     , &unit
               (Map attrs) (collect! attrs)
             , &unit
-          :examples $ []
           :schema $ quote $ Fn PackedTree
             Fn (Map Tag PackedValue) (-> Unit)
             -> Unit
-        'count-packed-tree $ %{} 'CodeEntry (:doc |)
+        'count-packed-tree $ %{} 'CodeEntry
           :code $ quote $ defn count-packed-tree (tree)
             match tree
               (List xs)
                 foldl xs 0 $ fn (acc item)
                   + acc $ count-packed-tree item
               (Map _m) 1
-          :examples $ []
           :schema $ quote $ Fn PackedTree (-> Number)
         'decode-packed-value $ %{} 'CodeEntry
           :doc "|Decode a raw `:packed-attrs` value into PackedValue, raising with the attribute name when it is neither a Number nor a List of Numbers."
@@ -65,15 +58,13 @@
               (:ok value) value
               (:err message)
                 raise $ str "|unknown packed attribute value for " name "|: " message
-          :examples $ []
           :schema $ quote $ Fn Tag T (-> PackedValue) (:generics T)
-        'group $ %{} 'CodeEntry (:doc |)
+        'group $ %{} 'CodeEntry
           :code $ quote $ defmacro group (options & children)
             quasiquote $ SceneTree :group $ [] ~@children
-          :examples $ []
           :schema $ quote $ Macro Syntax (& Syntax)
             -> $ Expr SceneTree
-        'object $ %{} 'CodeEntry (:doc |)
+        'object $ %{} 'CodeEntry
           :code $ quote $ defn object (spec)
             let
                 arrays $ let
@@ -142,12 +133,10 @@
                       , &unit
                 (:none) &unit
               SceneTree :object $ SceneObject :draw-mode (:draw-mode spec) :vertex-shader (:vertex-shader spec) :fragment-shader (:fragment-shader spec) :arrays (Some arrays) :get-uniforms (:get-uniforms spec) :hit-region $ :hit-region spec
-          :examples $ []
           :schema $ quote $ Fn ObjectSpec (-> SceneTree) (:features :js-ffi)
-        'object-spec $ %{} 'CodeEntry (:doc |)
+        'object-spec $ %{} 'CodeEntry
           :code $ quote $ defn object-spec (draw-mode vertex-shader fragment-shader)
             ObjectSpec :draw-mode draw-mode :vertex-shader vertex-shader :fragment-shader fragment-shader :points None :indices None :attributes None :packed-attrs None :get-uniforms None :hit-region None
-          :examples $ []
           :schema $ quote $ Fn Tag String String (-> ObjectSpec)
         'packed-width $ %{} 'CodeEntry
           :doc "|Number of floats one PackedValue occupies in the typed array."
@@ -155,41 +144,35 @@
             match value
               (Number _n) 1
               (List xs) (.len xs)
-          :examples $ []
           :schema $ quote $ Fn PackedValue (-> Number)
-        'peek-packed-attrs $ %{} 'CodeEntry (:doc |)
+        'peek-packed-attrs $ %{} 'CodeEntry
           :code $ quote $ defn peek-packed-attrs (packed-attrs)
             match packed-attrs
               (List items)
                 recur $ .unwrap $ nth items 0
               (Map attrs) attrs
-          :examples $ []
           :schema $ quote $ Fn PackedTree
             -> $ Map Tag PackedValue
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns triadica.alias
-          :require (|twgl.js :as twgl)
-            triadica.core :refer $ create-attribute-array create-scalar-attribute-array count-recursive *local-array-counter
-            triadica.global :refer $ SceneTree SceneObject HitRegion
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns triadica.alias $ :require (|twgl.js :as twgl)
+          triadica.core :refer $ create-attribute-array create-scalar-attribute-array count-recursive *local-array-counter
+          triadica.global :refer $ SceneTree SceneObject HitRegion
     'triadica.app.comp.branches $ %{} 'FileEntry
       :defs $ {}
-        'BranchInfo $ %{} 'CodeEntry (:doc |)
+        'BranchInfo $ %{} 'CodeEntry
           :code $ quote $ defstruct BranchInfo
             :position $ List Number
             :length Number
             :forward $ List Number
             :upward $ List Number
-          :examples $ []
           :schema $ quote StructDef
-        'BranchMesh $ %{} 'CodeEntry (:doc |)
+        'BranchMesh $ %{} 'CodeEntry
           :code $ quote $ defunion BranchMesh (Map Tag triadica.alias/PackedValue) (List BranchMesh)
-          :examples $ []
           :schema $ quote UnionDef
-        'BranchState $ %{} 'CodeEntry (:doc |)
+        'BranchState $ %{} 'CodeEntry
           :code $ quote $ defstruct BranchState (:angle Number)
-          :examples $ []
           :schema $ quote StructDef
-        'build-multiple-path $ %{} 'CodeEntry (:doc |)
+        'build-multiple-path $ %{} 'CodeEntry
           :code $ quote $ defn build-multiple-path (max-level parts info)
             let
                 position $ :position info
@@ -227,11 +210,10 @@
                             &v- side-forward $ v-scale forward $ &/ 1 (cos branch-angle)
                         List BranchMesh
               assert-type ([] main-branch side-branches) (List BranchMesh)
-          :examples $ []
           :schema $ quote $ Fn Number Number BranchInfo
             -> $ List BranchMesh
             :features :io :js-ffi
-        'build-path $ %{} 'CodeEntry (:doc |)
+        'build-path $ %{} 'CodeEntry
           :code $ quote $ defn build-path (max-level branch-angle info)
             let
                 position $ :position info
@@ -272,11 +254,10 @@
                               &v- side-forward $ v-scale forward $ &/ 1 (cos branch-angle)
                         List BranchMesh
               assert-type ([] main-branch side-branches) (List BranchMesh)
-          :examples $ []
           :schema $ quote $ Fn Number Number BranchInfo
             -> $ List BranchMesh
             :features :io :js-ffi
-        'comp-branches $ %{} 'CodeEntry (:doc |)
+        'comp-branches $ %{} 'CodeEntry
           :code $ quote $ defn comp-branches (states)
             let
                 cursor $ :cursor states
@@ -297,9 +278,8 @@
                     d! (DispatchOp :state cursor)
                       any:box $ BranchState :angle $ + branch-angle
                         * 0.001 $ .unwrap $ nth data 0
-          :examples $ []
           :schema $ quote $ Fn StateTree (-> SceneTree) (:features :io :js-ffi :state)
-        'comp-multiple-branches $ %{} 'CodeEntry (:doc |)
+        'comp-multiple-branches $ %{} 'CodeEntry
           :code $ quote $ defn comp-multiple-branches ()
             let
                 max-level 6
@@ -309,20 +289,18 @@
                   object-spec :lines (inline-shader |branches.vert) (inline-shader |branches.frag)
                   assoc :packed-attrs $ Some $ build-multiple-path max-level parts
                     BranchInfo :position ([] 0 -400 0) :length 400 :forward ([] 0 1 0) :upward $ [] 1 0 0
-          :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :io :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns triadica.app.comp.branches
-          :require
-            triadica.alias :refer $ group object object-spec
-            triadica.config :refer $ inline-shader
-            triadica.comp.drag-point :refer $ comp-slider slider-props
-            triadica.vector :refer $ &v+ v-scale v-cross &v- v-normalize
-            triadica.core :refer $ dynamic-list-field dynamic-map-field dynamic-number-field
-            triadica.global :refer $ SceneTree StateTree DispatchOp
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns triadica.app.comp.branches $ :require
+          triadica.alias :refer $ group object object-spec
+          triadica.config :refer $ inline-shader
+          triadica.comp.drag-point :refer $ comp-slider slider-props
+          triadica.vector :refer $ &v+ v-scale v-cross &v- v-normalize
+          triadica.core :refer $ dynamic-list-field dynamic-map-field dynamic-number-field
+          triadica.global :refer $ SceneTree StateTree DispatchOp
     'triadica.app.comp.fireworks $ %{} 'FileEntry
       :defs $ {}
-        'build-firework $ %{} 'CodeEntry (:doc |)
+        'build-firework $ %{} 'CodeEntry
           :code $ quote $ defn build-firework (center r0 size seconds)
             let
                 angle0 $ / &PI size
@@ -347,21 +325,19 @@
                             {} (:velocity v0) (:center center) (:index 0) (:duration seconds)
                             {} (:velocity v0) (:center center) (:index 1) (:duration seconds)
                             {} (:velocity v0) (:center center) (:index 2) (:duration seconds)
-          :examples $ []
           :schema $ quote $ Fn (List Number) Number Number Number
             -> $ List $ List
               List $ Map Tag PackedValue
             :features :js-ffi
-        'calc-parabola $ %{} 'CodeEntry (:doc |)
+        'calc-parabola $ %{} 'CodeEntry
           :code $ quote $ defn calc-parabola (v0 t)
             &v+
               v-scale ([] 0 -4 0)
                 * 0.5 $ * t t
               v-scale v0 t
-          :examples $ []
           :schema $ quote $ Fn (List Number) Number
             -> $ List Number
-        'comp-bunch-fireworks $ %{} 'CodeEntry (:doc |)
+        'comp-bunch-fireworks $ %{} 'CodeEntry
           :code $ quote $ defn comp-bunch-fireworks ()
             let
                 hexagon-shape $ [] 0 1 2 0 2 3 0 3 4 0 4 5
@@ -385,9 +361,8 @@
                                 Map Tag PackedValue
                 assoc :get-uniforms $ Some $ fn ()
                   calcit.js/&js-object :time $ performance-now
-          :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :js-ffi)
-        'comp-fireworks $ %{} 'CodeEntry (:doc |)
+        'comp-fireworks $ %{} 'CodeEntry
           :code $ quote $ defn comp-fireworks ()
             object $ ->
               object-spec :triangles (inline-shader |fireworks.vert) (inline-shader |fireworks.frag)
@@ -404,9 +379,8 @@
                     noted seconds $ rand-between-num 6 12
               assoc :get-uniforms $ Some $ fn ()
                 calcit.js/&js-object :time $ &* 0.001 $ performance-now
-          :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :js-ffi)
-        'comp-fountain $ %{} 'CodeEntry (:doc |)
+        'comp-fountain $ %{} 'CodeEntry
           :code $ quote $ defn comp-fountain ()
             object $ ->
               object-spec :triangles (inline-shader |fountain.vert) (inline-shader |fountain.frag)
@@ -437,9 +411,8 @@
                           fn (d) (assoc data :pointer d)
               assoc :get-uniforms $ Some $ fn ()
                 calcit.js/&js-object :time $ &* 0.1 $ performance-now
-          :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :js-ffi)
-        'comp-sparklers $ %{} 'CodeEntry (:doc |)
+        'comp-sparklers $ %{} 'CodeEntry
           :code $ quote $ defn comp-sparklers ()
             object $ ->
               object-spec :triangles (inline-shader |sparklers.vert) (inline-shader |sparklers.frag)
@@ -465,9 +438,8 @@
                 , PackedTree
               assoc :get-uniforms $ Some $ fn ()
                 calcit.js/&js-object :time $ &* 0.00737 $ performance-now
-          :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :js-ffi)
-        'grid-n $ %{} 'CodeEntry (:doc |)
+        'grid-n $ %{} 'CodeEntry
           :code $ quote $ defn grid-n (n)
             ->
               range
@@ -481,42 +453,37 @@
                     inc $ negate n
                     , n
                   map $ fn (y-idx) ([] idx y-idx)
-          :examples $ []
           :schema $ quote $ Fn Number
             -> $ List $ List Number
-        'rand-between-num $ %{} 'CodeEntry (:doc |)
+        'rand-between-num $ %{} 'CodeEntry
           :code $ quote $ defn rand-between-num (low high)
             let
                 f $ js-cast rand_between $ Fn Number Number (-> Number) (:features :js-ffi)
               f low high
-          :examples $ []
           :schema $ quote $ Fn Number Number (-> Number) (:features :js-ffi)
-        'rand-shift-num $ %{} 'CodeEntry (:doc |)
+        'rand-shift-num $ %{} 'CodeEntry
           :code $ quote $ defn rand-shift-num (base spread)
             let
                 f $ js-cast rand_shift $ Fn Number Number (-> Number) (:features :js-ffi)
               f base spread
-          :examples $ []
           :schema $ quote $ Fn Number Number (-> Number) (:features :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns triadica.app.comp.fireworks
-          :require
-            triadica.core :refer $ count-recursive
-            triadica.config :refer $ inline-shader
-            triadica.alias :refer $ object group object-spec PackedValue PackedTree
-            triadica.math :refer $ fibo-grid-range fibo-grid-n
-            triadica.comp.bunch :refer $ comp-bunch
-            |@calcit/std :refer $ rand_between rand rand_shift
-            js-ffi.shared :refer $ performance-now
-            triadica.vector :refer $ &v+ v-scale
-            triadica.global :refer $ SceneTree
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns triadica.app.comp.fireworks $ :require
+          triadica.core :refer $ count-recursive
+          triadica.config :refer $ inline-shader
+          triadica.alias :refer $ object group object-spec PackedValue PackedTree
+          triadica.math :refer $ fibo-grid-range fibo-grid-n
+          triadica.comp.bunch :refer $ comp-bunch
+          |@calcit/std :refer $ rand_between rand rand_shift
+          js-ffi.shared :refer $ performance-now
+          triadica.vector :refer $ &v+ v-scale
+          triadica.global :refer $ SceneTree
     'triadica.app.comp.lamps $ %{} 'FileEntry
       :defs $ {}
-        'PetalField $ %{} 'CodeEntry (:doc |)
+        'PetalField $ %{} 'CodeEntry
           :code $ quote $ defunion PetalField Number (List Number)
-          :examples $ []
           :schema $ quote UnionDef
-        'comp-lamps $ %{} 'CodeEntry (:doc |)
+        'comp-lamps $ %{} 'CodeEntry
           :code $ quote $ defn comp-lamps ()
             let
                 r-top 36
@@ -588,18 +555,16 @@
                                   * r-top $ cos $ * (+ 2 i) angle0
                                   , h
                                     * r-top $ sin $ * (+ 2 i) angle0
-          :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :js-ffi)
-        'comp-lotus $ %{} 'CodeEntry (:doc |)
+        'comp-lotus $ %{} 'CodeEntry
           :code $ quote $ defn comp-lotus ()
             group ({})
               object $ ->
                 object-spec :triangles (inline-shader |lotus.vert) (inline-shader |lotus.frag)
                 assoc :packed-attrs $ Some $ [] (render-petals 200 80 120 12 0) (render-petals 160 80 160 8 0.36) (render-petals 80 120 120 6 0.6)
               comp-pistil
-          :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :js-ffi)
-        'comp-pistil $ %{} 'CodeEntry (:doc |)
+        'comp-pistil $ %{} 'CodeEntry
           :code $ quote $ defn comp-pistil ()
             object $ ->
               object-spec :lines (inline-shader |lotus-pistil.vert) (inline-shader |lotus-pistil.frag)
@@ -614,9 +579,8 @@
                     {}
                       :position $ v-scale ([] x 20 y) 2.4
                       :xy $ [] x y
-          :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :js-ffi)
-        'comp-rose $ %{} 'CodeEntry (:doc |)
+        'comp-rose $ %{} 'CodeEntry
           :code $ quote $ defn comp-rose ()
             group ({})
               object $ ->
@@ -667,28 +631,24 @@
                               {} $ :position p2
                               {} $ :position p1
                               {} $ :position p3
-          :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :io :js-ffi)
-        'f-drop $ %{} 'CodeEntry (:doc |)
+        'f-drop $ %{} 'CodeEntry
           :code $ quote $ defn f-drop (x r)
             * r $ - (pow x 2) 1
-          :examples $ []
           :schema $ quote $ Fn Number Number (-> Number)
-        'f-petal $ %{} 'CodeEntry (:doc |)
+        'f-petal $ %{} 'CodeEntry
           :code $ quote $ defn f-petal (t r)
             * r $ - t $ pow t 2
-          :examples $ []
           :schema $ quote $ Fn Number Number (-> Number)
-        'f-top-bend $ %{} 'CodeEntry (:doc |)
+        'f-top-bend $ %{} 'CodeEntry
           :code $ quote $ defn f-top-bend (ratio)
             let
                 v $ - ratio 0.7
               if (> v 0)
                 * v $ pow (+ v 1) 0.3
                 , 0
-          :examples $ []
           :schema $ quote $ Fn Number (-> Number)
-        'range-balanced $ %{} 'CodeEntry (:doc |)
+        'range-balanced $ %{} 'CodeEntry
           :code $ quote $ defn range-balanced (x)
             let
                 xs $ range (negate x) (inc x)
@@ -696,10 +656,9 @@
                 fn-type $ Fn Number $ ->
                   List $ List Number
                 -> xs $ map $ fn (j) ([] j i)
-          :examples $ []
           :schema $ quote $ Fn Number
             -> $ List $ List Number
-        'render-petals $ %{} 'CodeEntry (:doc |)
+        'render-petals $ %{} 'CodeEntry
           :code $ quote $ defn render-petals (r down thick tile-size phi)
             -> (range 8)
               map $ fn (idx)
@@ -774,11 +733,10 @@
                                 {} (:position p4)
                                   :di $ inc di
                                 {} (:position p2) (:di di)
-          :examples $ []
           :schema $ quote $ Fn Number Number Number Number Number
             -> $ List $ List
               List $ List $ Map Tag PetalField
-        'render-rose-petal $ %{} 'CodeEntry (:doc |)
+        'render-rose-petal $ %{} 'CodeEntry
           :code $ quote $ defn render-rose-petal (idx)
             let
                 center-height $ + 100 $ * 2 idx
@@ -860,37 +818,33 @@
                           {} (:position p2) (:direction direction-vector)
                           {} (:position p1) (:direction direction-vector)
                           {} (:position p3) (:direction direction-vector)
-          :examples $ []
           :schema $ quote $ Fn Number
             -> $ List $ List
               List $ Map Tag $ List Number
             :features :io :js-ffi
-        'xy-length $ %{} 'CodeEntry (:doc |)
+        'xy-length $ %{} 'CodeEntry
           :code $ quote $ defn xy-length (xy)
             let[] (x y) xy $ sqrt $ + (pow x 2) (pow y 2)
-          :examples $ []
           :schema $ quote $ Fn (List Number) (-> Number)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns triadica.app.comp.lamps
-          :require
-            triadica.config :refer $ inline-shader
-            triadica.comp.axis :refer $ comp-axis
-            triadica.alias :refer $ object group object-spec
-            js-ffi.shared :refer $ performance-now
-            triadica.vector :refer $ v-scale v+ &v+ v-cross v-length v-normalize
-            triadica.global :refer $ SceneTree
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns triadica.app.comp.lamps $ :require
+          triadica.config :refer $ inline-shader
+          triadica.comp.axis :refer $ comp-axis
+          triadica.alias :refer $ object group object-spec
+          js-ffi.shared :refer $ performance-now
+          triadica.vector :refer $ v-scale v+ &v+ v-cross v-length v-normalize
+          triadica.global :refer $ SceneTree
     'triadica.app.comp.line-wave $ %{} 'FileEntry
       :defs $ {}
-        'comp-line-wave $ %{} 'CodeEntry (:doc |)
+        'comp-line-wave $ %{} 'CodeEntry
           :code $ quote $ defn comp-line-wave ()
             let
                 size 400000
               object $ ->
                 object-spec :line-strip (inline-shader |line-wave.vert) (inline-shader |line-wave.frag)
                 assoc :packed-attrs $ Some $ gen-lorenz-seq size 0.004 10 28 (/ 8 3) 40
-          :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :js-ffi)
-        'gen-lorenz-seq $ %{} 'CodeEntry (:doc |)
+        'gen-lorenz-seq $ %{} 'CodeEntry
           :code $ quote $ defn gen-lorenz-seq (steps dt a b c scale)
             loop
                 acc $ assert-type ([])
@@ -920,29 +874,25 @@
                   &+ y dy
                   &+ z dz
                   dec n
-          :examples $ []
           :schema $ quote $ Fn Number Number Number Number Number Number
             -> $ List $ Map Tag triadica.alias/PackedValue
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns triadica.app.comp.line-wave
-          :require
-            triadica.alias :refer $ group object object-spec
-            triadica.config :refer $ inline-shader
-            triadica.vector :refer $ v-scale
-            triadica.global :refer $ SceneTree
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns triadica.app.comp.line-wave $ :require
+          triadica.alias :refer $ group object object-spec
+          triadica.config :refer $ inline-shader
+          triadica.vector :refer $ v-scale
+          triadica.global :refer $ SceneTree
     'triadica.app.container $ %{} 'FileEntry
       :defs $ {}
-        'AppStore $ %{} 'CodeEntry (:doc |)
+        'AppStore $ %{} 'CodeEntry
           :code $ quote $ defstruct AppStore (:v Number) (:tab Tag)
             :p1 $ List Number
             :states StateTree
-          :examples $ []
           :schema $ quote StructDef
-        'TabEntryValue $ %{} 'CodeEntry (:doc |)
+        'TabEntryValue $ %{} 'CodeEntry
           :code $ quote $ defunion TabEntryValue Tag (List Number)
-          :examples $ []
           :schema $ quote UnionDef
-        'comp-container $ %{} 'CodeEntry (:doc |)
+        'comp-container $ %{} 'CodeEntry
           :code $ quote $ defn comp-container (store)
             let
                 states $ :states store
@@ -996,9 +946,8 @@
                     TabsProps :position ([] -40 0 0) :selected $ Some $ :tab store
                     fn (key d!)
                       d! (DispatchOp :action :tab-focus) (any:box key)
-          :examples $ []
           :schema $ quote $ Fn AppStore (-> SceneTree) (:features :io :js-ffi :state)
-        'comp-segments-curves-demo $ %{} 'CodeEntry (:doc |)
+        'comp-segments-curves-demo $ %{} 'CodeEntry
           :code $ quote $ defn comp-segments-curves-demo ()
             comp-segments-curves $ segments-curves-props $ -> (range 4)
               map $ fn (j)
@@ -1015,9 +964,8 @@
                           , h
                             * r $ sin angle
                         Map Tag PackedValue
-          :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :js-ffi)
-        'comp-segments-demo $ %{} 'CodeEntry (:doc |)
+        'comp-segments-demo $ %{} 'CodeEntry
           :code $ quote $ defn comp-segments-demo ()
             group ({})
               comp-segments $ ->
@@ -1055,9 +1003,8 @@
                         rotation c
                         dec n
                 assoc :width $ Some 1
-          :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :io :js-ffi)
-        'comp-strip-light-demo $ %{} 'CodeEntry (:doc |)
+        'comp-strip-light-demo $ %{} 'CodeEntry
           :code $ quote $ defn comp-strip-light-demo ()
             comp-strip-light $ ->
               strip-light-props $ let
@@ -1080,9 +1027,8 @@
               assoc :offset $ Some 12
               assoc :gravity $ Some $ [] 0 -0.0008 0
               assoc :color $ Some $ [] 0.1 0.9 0.5
-          :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :io :js-ffi)
-        'comp-tube-demo $ %{} 'CodeEntry (:doc |)
+        'comp-tube-demo $ %{} 'CodeEntry
           :code $ quote $ defn comp-tube-demo ()
             group ({})
               comp-tube $ ->
@@ -1120,16 +1066,14 @@
                 assoc :brush $ Some $ [] 8 0
                 assoc :brush1 $ Some $ [] 4 4
                 assoc :brush2 $ Some $ [] 6 3
-          :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :io :js-ffi)
-        'rand-bothway $ %{} 'CodeEntry (:doc |)
+        'rand-bothway $ %{} 'CodeEntry
           :code $ quote $ defn rand-bothway ()
             let
                 a $ js-ffi.contract/expect-number |Math.random $ js/Math.random
               - a 0.5
-          :examples $ []
           :schema $ quote $ Fn (-> Number) (:features :js-ffi)
-        'tab-entries $ %{} 'CodeEntry (:doc |)
+        'tab-entries $ %{} 'CodeEntry
           :code $ quote $ def tab-entries
             []
               TabEntry :key :axis :position $ [] -400 240 0
@@ -1158,33 +1102,31 @@
               TabEntry :key :segments :position $ [] -200 -160 0
               TabEntry :key :segments-curves :position $ [] -200 -200 0
               TabEntry :key :bunch :position $ [] -200 -240 0
-          :examples $ []
           :schema $ quote $ List TabEntry
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns triadica.app.container
-          :require
-            triadica.alias :refer $ group PackedValue
-            triadica.comp.tabs :refer $ comp-tabs TabEntry TabsProps
-            triadica.comp.drag-point :refer $ comp-drag-point comp-button drag-point-props button-props
-            triadica.app.shapes :refer $ bg-object cubes-object conch-object tiny-cube-object curve-ball spin-city fiber-bending plate-bending mushroom-object line-wave
-            triadica.comp.axis :refer $ comp-axis
-            triadica.config :refer $ hide-tabs?
-            triadica.app.comp.branches :refer $ comp-branches comp-multiple-branches
-            triadica.app.comp.lamps :refer $ comp-lamps comp-lotus comp-rose
-            triadica.app.comp.fireworks :refer $ comp-fireworks comp-sparklers comp-fountain comp-bunch-fireworks
-            triadica.app.comp.line-wave :refer $ comp-line-wave
-            triadica.comp.stitch :refer $ comp-stitch stitch-props
-            triadica.comp.line :refer $ comp-tube comp-brush tube-props brush-props CurveInput
-            triadica.comp.bunch :refer $ comp-strip-light strip-light-props StripEndpoints
-            triadica.config :refer $ inline-shader
-            triadica.comp.segments :refer $ comp-segments comp-segments-curves segments-props segments-curves-props SegmentLine SegmentTree
-            triadica.math :refer $ rotate-3d-fn fibo-grid-range
-            triadica.vector :refer $ v-scale v-normalize v+
-            triadica.core :refer $ >> dynamic-map-field dynamic-tag-field dynamic-number-field dynamic-number-list-field
-            triadica.global :refer $ SceneTree StateTree DispatchOp
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns triadica.app.container $ :require
+          triadica.alias :refer $ group PackedValue
+          triadica.comp.tabs :refer $ comp-tabs TabEntry TabsProps
+          triadica.comp.drag-point :refer $ comp-drag-point comp-button drag-point-props button-props
+          triadica.app.shapes :refer $ bg-object cubes-object conch-object tiny-cube-object curve-ball spin-city fiber-bending plate-bending mushroom-object line-wave
+          triadica.comp.axis :refer $ comp-axis
+          triadica.config :refer $ hide-tabs?
+          triadica.app.comp.branches :refer $ comp-branches comp-multiple-branches
+          triadica.app.comp.lamps :refer $ comp-lamps comp-lotus comp-rose
+          triadica.app.comp.fireworks :refer $ comp-fireworks comp-sparklers comp-fountain comp-bunch-fireworks
+          triadica.app.comp.line-wave :refer $ comp-line-wave
+          triadica.comp.stitch :refer $ comp-stitch stitch-props
+          triadica.comp.line :refer $ comp-tube comp-brush tube-props brush-props CurveInput
+          triadica.comp.bunch :refer $ comp-strip-light strip-light-props StripEndpoints
+          triadica.config :refer $ inline-shader
+          triadica.comp.segments :refer $ comp-segments comp-segments-curves segments-props segments-curves-props SegmentLine SegmentTree
+          triadica.math :refer $ rotate-3d-fn fibo-grid-range
+          triadica.vector :refer $ v-scale v-normalize v+
+          triadica.core :refer $ >> dynamic-map-field dynamic-tag-field dynamic-number-field dynamic-number-list-field
+          triadica.global :refer $ SceneTree StateTree DispatchOp
     'triadica.app.main $ %{} 'FileEntry
       :defs $ {}
-        '*store $ %{} 'CodeEntry (:doc |)
+        '*store $ %{} 'CodeEntry
           :code $ quote $ defref *store
             let
                 initial-tab $ match
@@ -1215,14 +1157,12 @@
                   |segments-curves :segments-curves
                   _ :bunch-fireworks
               AppStore :v 0 :tab initial-tab :p1 ([] 0 0 0) :states $ empty-state-tree
-          :examples $ []
           :schema $ quote $ Ref AppStore
-        'canvas $ %{} 'CodeEntry (:doc |)
+        'canvas $ %{} 'CodeEntry
           :code $ quote $ def canvas
             .unwrap $ query-selector |canvas
-          :examples $ []
           :schema $ quote DomElementHost
-        'dispatch! $ %{} 'CodeEntry (:doc |)
+        'dispatch! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch! (op data)
             when dev? $ js/console.log |Dispatch: op data
             match op
@@ -1257,9 +1197,8 @@
                         do (reset! *store next-store) (render-app!)
                       (:none) &unit
             , &unit
-          :examples $ []
           :schema $ quote $ Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! ()
             if dev? $ calcit.js/load-console-formatter!
             twgl/setDefaults $ calcit.js/&js-object :attribPrefix |a_
@@ -1275,9 +1214,8 @@
             calcit.js/set! js/window.onresize $ fn (event) (reset-canvas-size! canvas) (paint-canvas!)
             ; render-loop!
             setup-mouse-events! canvas
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! ()
             if (js-nullish? build-errors)
               do (render-app!) (replace-control-loop! 10 on-control-event) (setup-mouse-events! canvas)
@@ -1289,49 +1227,42 @@
                   hud-err $ js-cast hud! $ Fn String (JsNullish JsObject) (-> Unit) (:features :io :js-ffi)
                 hud-err |error build-errors
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'render-app! $ %{} 'CodeEntry (:doc |)
+        'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! ()
             load-objects! (comp-container @*store)
               fn (op data) (dispatch! op data)
             paint-canvas!
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'render-loop! $ %{} 'CodeEntry (:doc |)
+        'render-loop! $ %{} 'CodeEntry
           :code $ quote $ defn render-loop! ()
             js/requestAnimationFrame $ fn (a) (paint-canvas!) (render-loop!)
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns triadica.app.main
-          :require (|./calcit.build-errors :default build-errors) (|bottom-tip :default hud!)
-            triadica.config :refer $ dev? dpr
-            |twgl.js :as twgl
-            touch-control.core :refer $ render-control! start-control-loop! replace-control-loop!
-            triadica.core :refer $ handle-key-event on-control-event load-objects! paint-canvas! handle-screen-click! setup-mouse-events! reset-canvas-size! update-states
-            triadica.global :refer $ *gl-context DispatchOp empty-state-tree
-            triadica.hud :refer $ inject-hud!
-            triadica.app.container :refer $ comp-container AppStore
-            triadica.app.shapes :refer $ *dirty-uniforms
-            js-ffi.browser :refer $ DomElementHost query-selector
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns triadica.app.main $ :require (|./calcit.build-errors :default build-errors) (|bottom-tip :default hud!)
+          triadica.config :refer $ dev? dpr
+          |twgl.js :as twgl
+          touch-control.core :refer $ render-control! start-control-loop! replace-control-loop!
+          triadica.core :refer $ handle-key-event on-control-event load-objects! paint-canvas! handle-screen-click! setup-mouse-events! reset-canvas-size! update-states
+          triadica.global :refer $ *gl-context DispatchOp empty-state-tree
+          triadica.hud :refer $ inject-hud!
+          triadica.app.container :refer $ comp-container AppStore
+          triadica.app.shapes :refer $ *dirty-uniforms
+          js-ffi.browser :refer $ DomElementHost query-selector
     'triadica.app.shapes $ %{} 'FileEntry
       :defs $ {}
-        '*dirty-uniforms $ %{} 'CodeEntry (:doc |)
+        '*dirty-uniforms $ %{} 'CodeEntry
           :code $ quote $ defref *dirty-uniforms
             {} $ :spin-city 0
-          :examples $ []
           :schema $ quote $ Ref (Map Tag Number)
-        '*prev-mouse-x $ %{} 'CodeEntry (:doc |)
+        '*prev-mouse-x $ %{} 'CodeEntry
           :code $ quote $ defref *prev-mouse-x 0
-          :examples $ []
           :schema $ quote $ Ref Number
-        'SpinCityVertex $ %{} 'CodeEntry (:doc |)
+        'SpinCityVertex $ %{} 'CodeEntry
           :code $ quote $ defstruct SpinCityVertex (:radius Number) (:depth Number) (:angle Number) (:index Number)
-          :examples $ []
           :schema $ quote StructDef
-        'bg-object $ %{} 'CodeEntry (:doc |)
+        'bg-object $ %{} 'CodeEntry
           :code $ quote $ defn bg-object ()
             let
                 size 50
@@ -1368,9 +1299,8 @@
                 object-spec :triangles (inline-shader |bg.vert) (inline-shader |bg.frag)
                 assoc :points $ Some geo
                 assoc :indices $ Some indices
-          :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :js-ffi)
-        'conch-object $ %{} 'CodeEntry (:doc |)
+        'conch-object $ %{} 'CodeEntry
           :code $ quote $ defn conch-object ()
             let
                 vs $ range 0 400
@@ -1416,9 +1346,8 @@
                       , 200
                 assoc :indices $ Some indices
                 assoc :attributes $ Some $ {} (:radius_bound radius-bounds)
-          :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :js-ffi)
-        'cubes-object $ %{} 'CodeEntry (:doc |)
+        'cubes-object $ %{} 'CodeEntry
           :code $ quote $ defn cubes-object ()
             let
                 geo $ [] ([] -0.5 -0.5 0) ([] -0.5 0.5 0) ([] 0.5 0.5 0) ([] 0.5 -0.5 0) ([] -0.5 -0.5 -1) ([] -0.5 0.5 -1) ([] 0.5 0.5 -1) ([] 0.5 -0.5 -1)
@@ -1430,9 +1359,8 @@
                   map indices $ fn (x) (+ x 8)
                   map indices $ fn (x) (+ x 16)
                   map indices $ fn (x) (+ x 24)
-          :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :js-ffi)
-        'curve-ball $ %{} 'CodeEntry (:doc |)
+        'curve-ball $ %{} 'CodeEntry
           :code $ quote $ defn curve-ball ()
             let
                 r 320
@@ -1476,9 +1404,8 @@
               object $ ->
                 object-spec :triangles (inline-shader |curve-ball.vert) (inline-shader |curve-ball.frag)
                 assoc :packed-attrs $ Some geo
-          :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :js-ffi)
-        'fiber-bending $ %{} 'CodeEntry (:doc |)
+        'fiber-bending $ %{} 'CodeEntry
           :code $ quote $ defn fiber-bending ()
             let
                 size 300
@@ -1526,9 +1453,8 @@
               object $ ->
                 object-spec :triangles (inline-shader |fiber-bending.vert) (inline-shader |fiber-bending.frag)
                 assoc :packed-attrs $ Some segments
-          :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :js-ffi)
-        'move-point $ %{} 'CodeEntry (:doc |)
+        'move-point $ %{} 'CodeEntry
           :code $ quote $ defn move-point (p)
             let
                 scaled $ map p $ fn (i) (* i 400)
@@ -1539,10 +1465,9 @@
                 , 2 $ -
                   .unwrap $ nth scaled 2
                   , 1200
-          :examples $ []
           :schema $ quote $ Fn (List Number)
             -> $ List Number
-        'move-point-2 $ %{} 'CodeEntry (:doc |)
+        'move-point-2 $ %{} 'CodeEntry
           :code $ quote $ defn move-point-2 (p)
             let
                 scaled $ map p $ fn (i) (* i 400)
@@ -1557,10 +1482,9 @@
                 , 2 $ -
                   .unwrap $ nth scaled 2
                   , 1200
-          :examples $ []
           :schema $ quote $ Fn (List Number)
             -> $ List Number
-        'move-point-3 $ %{} 'CodeEntry (:doc |)
+        'move-point-3 $ %{} 'CodeEntry
           :code $ quote $ defn move-point-3 (p)
             let
                 scaled $ map p $ fn (i) (* i 200)
@@ -1571,10 +1495,9 @@
                 , 2 $ -
                   .unwrap $ nth scaled 2
                   , 1200
-          :examples $ []
           :schema $ quote $ Fn (List Number)
             -> $ List Number
-        'move-point-4 $ %{} 'CodeEntry (:doc |)
+        'move-point-4 $ %{} 'CodeEntry
           :code $ quote $ defn move-point-4 (p)
             let
                 scaled $ map p $ fn (i) (* i 800)
@@ -1589,10 +1512,9 @@
                 , 2 $ -
                   .unwrap $ nth scaled 2
                   , 1600
-          :examples $ []
           :schema $ quote $ Fn (List Number)
             -> $ List Number
-        'mushroom-object $ %{} 'CodeEntry (:doc |)
+        'mushroom-object $ %{} 'CodeEntry
           :code $ quote $ defn mushroom-object ()
             let
                 size 200
@@ -1636,9 +1558,8 @@
               object $ ->
                 object-spec :triangles (inline-shader |mushroom.vert) (inline-shader |mushroom.frag)
                 assoc :packed-attrs $ Some segments
-          :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :js-ffi)
-        'plate-bending $ %{} 'CodeEntry (:doc |)
+        'plate-bending $ %{} 'CodeEntry
           :code $ quote $ defn plate-bending ()
             let
                 size 600
@@ -1682,9 +1603,8 @@
               object $ ->
                 object-spec :triangles (inline-shader |plate-bending.vert) (inline-shader |plate-bending.frag)
                 assoc :packed-attrs $ Some segments
-          :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :js-ffi)
-        'spin-city $ %{} 'CodeEntry (:doc |)
+        'spin-city $ %{} 'CodeEntry
           :code $ quote $ defn spin-city ()
             let
                 seed $ [] ([] 4 1) ([] 5 1) ([] 6 2) ([] 8 1) ([] 9 3) ([] 12 1) ([] 13 1) ([] 14 2) ([] 16 2)
@@ -1711,9 +1631,8 @@
                   :index $ map data $ fn (vertex) (:index vertex)
                 assoc :get-uniforms $ Some $ fn ()
                   calcit.js/&js-object :citySpin $ .unwrap-or (get @*dirty-uniforms :spin-city) 0
-          :examples $ []
           :schema $ quote $ Fn (-> SceneTree) (:features :js-ffi :state)
-        'tiny-cube-object $ %{} 'CodeEntry (:doc |)
+        'tiny-cube-object $ %{} 'CodeEntry
           :code $ quote $ defn tiny-cube-object (v)
             let
                 geo $ [] ([] -0.5 -0.5 0) ([] -0.5 0.5 0) ([] 0.5 0.5 0) ([] 0.5 -0.5 0) ([] -0.5 -0.5 -1) ([] -0.5 0.5 -1) ([] 0.5 0.5 -1) ([] 0.5 -0.5 -1)
@@ -1744,23 +1663,20 @@
                       reset! *prev-mouse-x x
                     , &unit
                   assoc :on-mouseup $ Some $ fn (e d!) (println |mouseup e) &unit
-          :examples $ []
           :schema $ quote $ Fn Number (-> SceneTree) (:features :io :js-ffi :state)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns triadica.app.shapes
-          :require (|twgl.js :as twgl)
-            triadica.config :refer $ inline-shader
-            triadica.alias :refer $ object object-spec PackedValue
-            triadica.global :refer $ *dirty-uniforms SceneTree DispatchOp hit-region
-            triadica.vector :refer $ &v+
-            triadica.core :refer $ dynamic-number-field
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns triadica.app.shapes $ :require (|twgl.js :as twgl)
+          triadica.config :refer $ inline-shader
+          triadica.alias :refer $ object object-spec PackedValue
+          triadica.global :refer $ *dirty-uniforms SceneTree DispatchOp hit-region
+          triadica.vector :refer $ &v+
+          triadica.core :refer $ dynamic-number-field
     'triadica.comp.axis $ %{} 'FileEntry
       :defs $ {}
-        'AxisProps $ %{} 'CodeEntry (:doc |)
+        'AxisProps $ %{} 'CodeEntry
           :code $ quote $ defstruct AxisProps (:radius Number) (:segments Number) (:length Number)
-          :examples $ []
           :schema $ quote StructDef
-        'comp-axis $ %{} 'CodeEntry (:doc |)
+        'comp-axis $ %{} 'CodeEntry
           :code $ quote $ defn comp-axis (o)
             let
                 options $ .unwrap-or o $ AxisProps :radius 2 :segments 10 :length 400
@@ -1778,17 +1694,15 @@
                 assoc :vertex-shader $ Some $ inline-shader |axis.vert
                 assoc :fragment-shader $ Some $ inline-shader |axis.frag
                 assoc :radius $ Some radius
-          :examples $ []
           :schema $ quote $ Fn (Option AxisProps) (-> SceneTree) (:features :io :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns triadica.comp.axis
-          :require
-            triadica.alias :refer $ group object
-            triadica.config :refer $ inline-shader
-            triadica.math :refer $ &v+
-            triadica.comp.line :refer $ comp-tube tube-props CurveInput interpolate-line-positions
-            triadica.core :refer $ dynamic-number-field
-            triadica.global :refer $ SceneTree
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns triadica.comp.axis $ :require
+          triadica.alias :refer $ group object
+          triadica.config :refer $ inline-shader
+          triadica.math :refer $ &v+
+          triadica.comp.line :refer $ comp-tube tube-props CurveInput interpolate-line-positions
+          triadica.core :refer $ dynamic-number-field
+          triadica.global :refer $ SceneTree
     'triadica.comp.bunch $ %{} 'FileEntry
       :defs $ {}
         'StripEndpoints $ %{} 'CodeEntry
@@ -1796,9 +1710,8 @@
           :code $ quote $ defstruct StripEndpoints
             :from $ List Number
             :to $ List Number
-          :examples $ []
           :schema $ quote StructDef
-        'StripLightProps $ %{} 'CodeEntry (:doc |)
+        'StripLightProps $ %{} 'CodeEntry
           :code $ quote $ defstruct StripLightProps (:lines StripSource)
             :color $ Option $ List Number
             :step $ Option Number
@@ -1808,18 +1721,15 @@
             :draw-mode $ Option Tag
             :vertex-shader $ Option String
             :fragment-shader $ Option String
-          :examples $ []
           :schema $ quote StructDef
-        'StripMesh $ %{} 'CodeEntry (:doc |)
+        'StripMesh $ %{} 'CodeEntry
           :code $ quote $ defunion StripMesh (Map Tag triadica.alias/PackedValue) (List StripMesh)
-          :examples $ []
           :schema $ quote UnionDef
         'StripSource $ %{} 'CodeEntry
           :doc "|One strip segment or a nested group of segments."
           :code $ quote $ defunion StripSource triadica.comp.bunch/StripEndpoints (List StripSource)
-          :examples $ []
           :schema $ quote UnionDef
-        'assemble-strip-lines $ %{} 'CodeEntry (:doc |)
+        'assemble-strip-lines $ %{} 'CodeEntry
           :code $ quote $ defn assemble-strip-lines (xs hexagon-shape step gravity)
             match xs
               (triadica.comp.bunch/StripEndpoints segment)
@@ -1836,11 +1746,10 @@
                 .map segments $ fn (segment)
                   fn-type $ Fn StripSource $ -> StripMesh
                   assemble-strip-lines segment hexagon-shape step gravity
-          :examples $ []
           :schema $ quote $ Fn StripSource (List Number) Number (List Number)
             -> $ List StripMesh
             :features :io
-        'build-strip-points $ %{} 'CodeEntry (:doc |)
+        'build-strip-points $ %{} 'CodeEntry
           :code $ quote $ defn build-strip-points (p q step gravity)
             let
                 v $ &v- q p
@@ -1860,11 +1769,10 @@
                   &v+
                     &v+ p $ v-scale unit ratio
                     v-scale gravity $ &- l-middle $ pow s 2
-          :examples $ []
           :schema $ quote $ Fn (List Number) (List Number) Number (List Number)
             -> $ List $ List Number
             :features :io :js-ffi
-        'comp-strip-light $ %{} 'CodeEntry (:doc |)
+        'comp-strip-light $ %{} 'CodeEntry
           :code $ quote $ defn comp-strip-light (options)
             let
                 lines $ :lines options
@@ -1882,38 +1790,33 @@
                 assoc :packed-attrs $ Some $ assemble-strip-lines lines hexagon-shape step gravity
                 assoc :get-uniforms $ Some $ fn ()
                   calcit.js/&js-object :u_color (calcit.js/to-js-data color) :u_offset offset :u_dot_radius dot-radius
-          :examples $ []
           :schema $ quote $ Fn StripLightProps (-> SceneTree) (:features :io :js-ffi)
-        'strip-light-props $ %{} 'CodeEntry (:doc |)
+        'strip-light-props $ %{} 'CodeEntry
           :code $ quote $ defn strip-light-props (lines)
             StripLightProps :lines lines :color None :step None :offset None :dot-radius None :gravity None :draw-mode None :vertex-shader None :fragment-shader None
-          :examples $ []
           :schema $ quote $ Fn StripSource (-> StripLightProps)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns triadica.comp.bunch
-          :require
-            triadica.config :refer $ inline-shader
-            triadica.alias :refer $ group object object-spec
-            triadica.math :refer $ square
-            triadica.vector :refer $ &v+ v-cross v-scale v-dot &v- v-normalize v-length
-            triadica.global :refer $ SceneTree
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns triadica.comp.bunch $ :require
+          triadica.config :refer $ inline-shader
+          triadica.alias :refer $ group object object-spec
+          triadica.math :refer $ square
+          triadica.vector :refer $ &v+ v-cross v-scale v-dot &v- v-normalize v-length
+          triadica.global :refer $ SceneTree
     'triadica.comp.drag-point $ %{} 'FileEntry
       :defs $ {}
-        '*drag-cache $ %{} 'CodeEntry (:doc |)
+        '*drag-cache $ %{} 'CodeEntry
           :code $ quote $ defref *drag-cache
             {} (:x 0) (:y 0)
-          :examples $ []
           :schema $ quote $ Ref (Map Tag Number)
-        'ButtonProps $ %{} 'CodeEntry (:doc |)
+        'ButtonProps $ %{} 'CodeEntry
           :code $ quote $ defstruct ButtonProps
             :position $ List Number
             :size Number
             :color $ List Number
             :vertex-shader $ Option String
             :fragment-shader $ Option String
-          :examples $ []
           :schema $ quote StructDef
-        'DragPointProps $ %{} 'CodeEntry (:doc |)
+        'DragPointProps $ %{} 'CodeEntry
           :code $ quote $ defstruct DragPointProps
             :position $ List Number
             :ignore-moving? Bool
@@ -1921,23 +1824,20 @@
             :color $ List Number
             :vertex-shader $ Option String
             :fragment-shader $ Option String
-          :examples $ []
           :schema $ quote StructDef
-        'SliderProps $ %{} 'CodeEntry (:doc |)
+        'SliderProps $ %{} 'CodeEntry
           :code $ quote $ defstruct SliderProps
             :position $ List Number
             :size Number
             :color $ List Number
             :vertex-shader $ Option String
             :fragment-shader $ Option String
-          :examples $ []
           :schema $ quote StructDef
-        'button-props $ %{} 'CodeEntry (:doc |)
+        'button-props $ %{} 'CodeEntry
           :code $ quote $ defn button-props (position)
             ButtonProps :position position :size 20 :color ([] 0.6 1 0.56) :vertex-shader None :fragment-shader None
-          :examples $ []
           :schema $ quote $ Fn (List Number) (-> ButtonProps)
-        'comp-button $ %{} 'CodeEntry (:doc |)
+        'comp-button $ %{} 'CodeEntry
           :code $ quote $ defn comp-button (props on-click)
             let
                 position $ :position props
@@ -1965,7 +1865,6 @@
                         map $ fn (x) (* x size)
                         &v+ position
                       :color color
-          :examples $ []
           :schema $ quote $ Fn ButtonProps
             Fn js-ffi.browser/MouseEventHost
               Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
@@ -1973,7 +1872,7 @@
               :features :io :js-ffi :state
             -> SceneTree
             :features :js-ffi
-        'comp-drag-point $ %{} 'CodeEntry (:doc |)
+        'comp-drag-point $ %{} 'CodeEntry
           :code $ quote $ defn comp-drag-point (props on-move)
             let
                 position $ :position props
@@ -2058,7 +1957,6 @@
                         map $ fn (x) (* x size)
                         &v+ position
                       :color color
-          :examples $ []
           :schema $ quote $ Fn DragPointProps
             Fn (List Number)
               Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
@@ -2066,7 +1964,7 @@
               :features :io :js-ffi :state
             -> SceneTree
             :features :js-ffi :state
-        'comp-slider $ %{} 'CodeEntry (:doc |)
+        'comp-slider $ %{} 'CodeEntry
           :code $ quote $ defn comp-slider (props on-move)
             let
                 position $ :position props
@@ -2134,7 +2032,6 @@
                         map $ fn (x) (* x size)
                         &v+ position
                       :color color
-          :examples $ []
           :schema $ quote $ Fn SliderProps
             Fn (List Number)
               Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
@@ -2142,34 +2039,30 @@
               :features :io :js-ffi :state
             -> SceneTree
             :features :js-ffi :state
-        'drag-number $ %{} 'CodeEntry (:doc |)
+        'drag-number $ %{} 'CodeEntry
           :code $ quote $ defn drag-number (value fallback)
             if (js-present? value) (js-ffi.contract/expect-number |pointer.coordinate value) fallback
-          :examples $ []
           :schema $ quote $ Fn (JsNullish JsObject) Number (-> Number) (:features :js-ffi)
-        'drag-point-props $ %{} 'CodeEntry (:doc |)
+        'drag-point-props $ %{} 'CodeEntry
           :code $ quote $ defn drag-point-props (position)
             DragPointProps :position position :ignore-moving? false :size 20 :color ([] 0.6 1 0.56) :vertex-shader None :fragment-shader None
-          :examples $ []
           :schema $ quote $ Fn (List Number) (-> DragPointProps)
-        'slider-props $ %{} 'CodeEntry (:doc |)
+        'slider-props $ %{} 'CodeEntry
           :code $ quote $ defn slider-props (position)
             SliderProps :position position :size 20 :color ([] 0.6 1 0.56) :vertex-shader None :fragment-shader None
-          :examples $ []
           :schema $ quote $ Fn (List Number) (-> SliderProps)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns triadica.comp.drag-point
-          :require
-            triadica.config :refer $ inline-shader back-cone-scale
-            triadica.alias :refer $ group object object-spec PackedValue
-            triadica.math :refer $ square
-            triadica.perspective :refer $ *viewer-upward *viewer-forward new-lookat-point *viewer-position
-            triadica.vector :refer $ &v+ v-cross v-scale v-dot &v-
-            triadica.core :refer $ dynamic-number-list-field dynamic-number-field dynamic-bool-field
-            triadica.global :refer $ SceneTree DispatchOp hit-region
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns triadica.comp.drag-point $ :require
+          triadica.config :refer $ inline-shader back-cone-scale
+          triadica.alias :refer $ group object object-spec PackedValue
+          triadica.math :refer $ square
+          triadica.perspective :refer $ *viewer-upward *viewer-forward new-lookat-point *viewer-position
+          triadica.vector :refer $ &v+ v-cross v-scale v-dot &v-
+          triadica.core :refer $ dynamic-number-list-field dynamic-number-field dynamic-bool-field
+          triadica.global :refer $ SceneTree DispatchOp hit-region
     'triadica.comp.line $ %{} 'FileEntry
       :defs $ {}
-        'BrushProps $ %{} 'CodeEntry (:doc |)
+        'BrushProps $ %{} 'CodeEntry
           :code $ quote $ defstruct BrushProps (:curve CurveInput)
             :brush $ Option $ List Number
             :brush1 $ Option $ List Number
@@ -2178,15 +2071,13 @@
             :vertex-shader $ Option String
             :fragment-shader $ Option String
             :get-uniforms $ Option $ Fn (-> JsObject) (:features :js-ffi)
-          :examples $ []
           :schema $ quote StructDef
-        'CurveInput $ %{} 'CodeEntry (:doc |)
+        'CurveInput $ %{} 'CodeEntry
           :code $ quote $ defenum CurveInput
             :single $ List $ Map Tag PackedValue
             :multi $ List $ List (Map Tag PackedValue)
-          :examples $ []
           :schema $ quote EnumDef
-        'TubeProps $ %{} 'CodeEntry (:doc |)
+        'TubeProps $ %{} 'CodeEntry
           :code $ quote $ defstruct TubeProps (:curve CurveInput)
             :radius $ Option Number
             :normal0 $ Option $ List Number
@@ -2195,14 +2086,12 @@
             :vertex-shader $ Option String
             :fragment-shader $ Option String
             :get-uniforms $ Option $ Fn (-> JsObject) (:features :js-ffi)
-          :examples $ []
           :schema $ quote StructDef
-        'brush-props $ %{} 'CodeEntry (:doc |)
+        'brush-props $ %{} 'CodeEntry
           :code $ quote $ defn brush-props (curve)
             BrushProps :curve curve :brush None :brush1 None :brush2 None :draw-mode None :vertex-shader None :fragment-shader None :get-uniforms None
-          :examples $ []
           :schema $ quote $ Fn CurveInput (-> BrushProps)
-        'build-brush-points $ %{} 'CodeEntry (:doc |)
+        'build-brush-points $ %{} 'CodeEntry
           :code $ quote $ defn build-brush-points (points brush brush1 brush2)
             ->
               range $ dec $ .len points
@@ -2220,7 +2109,6 @@
                       (:some b)
                         [] (assoc p-raw :brush zero-2d) (assoc p-raw :brush b) (assoc q-raw :brush zero-2d) (assoc p-raw :brush b) (assoc q-raw :brush zero-2d) (assoc q-raw :brush b)
                       (:none) ([])
-          :examples $ []
           :schema $ quote $ Fn
             List $ Map Tag PackedValue
             List Number
@@ -2228,7 +2116,7 @@
             Option $ List Number
             -> $ List $ List
               List $ Map Tag PackedValue
-        'build-tube-points $ %{} 'CodeEntry (:doc |)
+        'build-tube-points $ %{} 'CodeEntry
           :code $ quote $ defn build-tube-points (points radius normal0 circle-step)
             let
                 d-angle $ / (* 2 &PI) circle-step
@@ -2284,7 +2172,6 @@
                                 * (inc c-idx) d-angle
                             output $ [] (assoc p-raw :position p0) (assoc p-raw :position p1) (assoc q-raw :position p2) (assoc p-raw :position p1) (assoc q-raw :position p2) (assoc q-raw :position p3)
                           , output
-          :examples $ []
           :schema $ quote $ Fn
             List $ Map Tag PackedValue
             , Number (List Number) Number
@@ -2325,7 +2212,7 @@
                 .unwrap $ get first-vertex :label
                 (Number label) (assert= 1 label)
                 (List _xs) (assert= true false)
-        'comp-brush $ %{} 'CodeEntry (:doc |)
+        'comp-brush $ %{} 'CodeEntry
           :code $ quote $ defn comp-brush (options)
             let
                 brush $ .unwrap-or (:brush options) ([] 8 0)
@@ -2345,9 +2232,8 @@
                   .unwrap-or (:fragment-shader options) (inline-shader |brush.frag)
                 assoc :packed-attrs $ Some packed
                 assoc :get-uniforms $ :get-uniforms options
-          :examples $ []
           :schema $ quote $ Fn BrushProps (-> SceneTree) (:features :js-ffi)
-        'comp-tube $ %{} 'CodeEntry (:doc |)
+        'comp-tube $ %{} 'CodeEntry
           :code $ quote $ defn comp-tube (options)
             let
                 radius $ .unwrap-or (:radius options) 10
@@ -2367,9 +2253,8 @@
                   .unwrap-or (:fragment-shader options) (inline-shader |lines.frag)
                 assoc :packed-attrs $ Some packed
                 assoc :get-uniforms $ :get-uniforms options
-          :examples $ []
           :schema $ quote $ Fn TubeProps (-> SceneTree) (:features :io :js-ffi)
-        'interpolate-line-positions $ %{} 'CodeEntry (:doc |)
+        'interpolate-line-positions $ %{} 'CodeEntry
           :code $ quote $ defn interpolate-line-positions (a b n)
             let
                 ratio $ / 1 n
@@ -2379,7 +2264,6 @@
                   {} $ :position $ &v+
                     v-scale a $ * ratio idx
                     v-scale b $ * ratio $ - n idx
-          :examples $ []
           :schema $ quote $ Fn (List Number) (List Number) Number
             -> $ List $ Map Tag PackedValue
         'read-optional-brush $ %{} 'CodeEntry
@@ -2396,7 +2280,6 @@
                       2 $ Some components
                       _ $ raise "|Optional brush expects one or two components"
               (:none) None
-          :examples $ []
           :schema $ quote $ Fn (Option Value)
             -> $ Option $ List Number
             :generics Value
@@ -2423,57 +2306,50 @@
                   read-optional-brush $ Some $ [] 4 |bad
                   , false
                 fn (_error) true
-        'tube-props $ %{} 'CodeEntry (:doc |)
+        'tube-props $ %{} 'CodeEntry
           :code $ quote $ defn tube-props (curve)
             TubeProps :curve curve :radius None :normal0 None :circle-step None :draw-mode None :vertex-shader None :fragment-shader None :get-uniforms None
-          :examples $ []
           :schema $ quote $ Fn CurveInput (-> TubeProps)
-        'zero-2d $ %{} 'CodeEntry (:doc |)
+        'zero-2d $ %{} 'CodeEntry
           :code $ quote $ def zero-2d ([] 0 0)
-          :examples $ []
           :schema $ quote $ List Number
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns triadica.comp.line
-          :require
-            triadica.config :refer $ inline-shader
-            triadica.alias :refer $ group object object-spec PackedValue
-            triadica.math :refer $ square
-            triadica.vector :refer $ &v+ v-cross v-scale v-dot &v- v-normalize v-length
-            triadica.global :refer $ SceneTree
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns triadica.comp.line $ :require
+          triadica.config :refer $ inline-shader
+          triadica.alias :refer $ group object object-spec PackedValue
+          triadica.math :refer $ square
+          triadica.vector :refer $ &v+ v-cross v-scale v-dot &v- v-normalize v-length
+          triadica.global :refer $ SceneTree
     'triadica.comp.segments $ %{} 'FileEntry
       :defs $ {}
-        'SegmentLine $ %{} 'CodeEntry (:doc |)
+        'SegmentLine $ %{} 'CodeEntry
           :code $ quote $ defstruct SegmentLine
             :from $ List Number
             :to $ List Number
             :color-index $ Option Number
             :width $ Option Number
-          :examples $ []
           :schema $ quote StructDef
-        'SegmentTree $ %{} 'CodeEntry (:doc |)
+        'SegmentTree $ %{} 'CodeEntry
           :code $ quote $ defenum SegmentTree (:leaf SegmentLine)
             :branch $ List SegmentTree
-          :examples $ []
           :schema $ quote EnumDef
-        'SegmentsCurvesProps $ %{} 'CodeEntry (:doc |)
+        'SegmentsCurvesProps $ %{} 'CodeEntry
           :code $ quote $ defstruct SegmentsCurvesProps
             :curves $ List $ List (Map Tag PackedValue)
             :draw-mode $ Option Tag
             :vertex-shader $ Option String
             :fragment-shader $ Option String
             :get-uniforms $ Option $ Fn (-> JsObject) (:features :js-ffi)
-          :examples $ []
           :schema $ quote StructDef
-        'SegmentsProps $ %{} 'CodeEntry (:doc |)
+        'SegmentsProps $ %{} 'CodeEntry
           :code $ quote $ defstruct SegmentsProps (:segments SegmentTree)
             :width $ Option Number
             :draw-mode $ Option Tag
             :vertex-shader $ Option String
             :fragment-shader $ Option String
             :get-uniforms $ Option $ Fn (-> JsObject) (:features :js-ffi)
-          :examples $ []
           :schema $ quote StructDef
-        'build-curve-points $ %{} 'CodeEntry (:doc |)
+        'build-curve-points $ %{} 'CodeEntry
           :code $ quote $ defn build-curve-points (points curve-ratio)
             let
                 size $ .len points
@@ -2531,12 +2407,11 @@
                         {} (:position q) (:brush 1) (:direction direction2) (:curve_ratio curve-ratio) (:color_index idx+1) (:width q-width)
                         {} (:position p) (:brush 1) (:direction direction) (:curve_ratio curve-ratio) (:color_index idx) (:width p-width)
                       List $ Map Tag PackedValue
-          :examples $ []
           :schema $ quote $ Fn
             List $ Map Tag PackedValue
             , Number
               -> $ List $ List (Map Tag PackedValue)
-        'comp-segments $ %{} 'CodeEntry (:doc |)
+        'comp-segments $ %{} 'CodeEntry
           :code $ quote $ defn comp-segments (options)
             let
                 segments $ :segments options
@@ -2563,9 +2438,8 @@
                         {} (:position from) (:brush 1) (:ratio 0) (:direction direction) (:width width) (:color_index color-idx)
                         {} (:position to) (:brush 1) (:ratio 1) (:direction direction) (:width width) (:color_index color-idx)
                 assoc :get-uniforms $ :get-uniforms options
-          :examples $ []
           :schema $ quote $ Fn SegmentsProps (-> SceneTree) (:features :js-ffi)
-        'comp-segments-curves $ %{} 'CodeEntry (:doc |)
+        'comp-segments-curves $ %{} 'CodeEntry
           :code $ quote $ defn comp-segments-curves (options)
             let
                 curves $ :curves options
@@ -2579,49 +2453,43 @@
                   map-indexed curves $ fn (idx c)
                     build-curve-points c $ &/ idx size
                 assoc :get-uniforms $ :get-uniforms options
-          :examples $ []
           :schema $ quote $ Fn SegmentsCurvesProps (-> SceneTree) (:features :js-ffi)
-        'segments-curves-props $ %{} 'CodeEntry (:doc |)
+        'segments-curves-props $ %{} 'CodeEntry
           :code $ quote $ defn segments-curves-props (curves)
             SegmentsCurvesProps :curves curves :draw-mode None :vertex-shader None :fragment-shader None :get-uniforms None
-          :examples $ []
           :schema $ quote $ Fn
             List $ List $ Map Tag PackedValue
             -> SegmentsCurvesProps
-        'segments-props $ %{} 'CodeEntry (:doc |)
+        'segments-props $ %{} 'CodeEntry
           :code $ quote $ defn segments-props (segments)
             SegmentsProps :segments segments :width None :draw-mode None :vertex-shader None :fragment-shader None :get-uniforms None
-          :examples $ []
           :schema $ quote $ Fn SegmentTree (-> SegmentsProps)
-        'traverse-lines $ %{} 'CodeEntry (:doc |)
+        'traverse-lines $ %{} 'CodeEntry
           :code $ quote $ defn traverse-lines (xs f)
             match xs
               (:leaf seg) (f seg)
               (:branch children)
                 map children $ fn (child) (traverse-lines child f)
-          :examples $ []
           :schema $ quote $ Fn SegmentTree
             Fn SegmentLine $ -> triadica.comp.bunch/StripMesh
             -> triadica.comp.bunch/StripMesh
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns triadica.comp.segments
-          :require
-            triadica.config :refer $ inline-shader
-            triadica.alias :refer $ group object object-spec PackedValue
-            triadica.math :refer $ square
-            triadica.vector :refer $ &v+ v-cross v-scale v-dot &v- v-normalize v-length
-            triadica.core :refer $ dynamic-number-list-field dynamic-number-field
-            triadica.global :refer $ SceneTree
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns triadica.comp.segments $ :require
+          triadica.config :refer $ inline-shader
+          triadica.alias :refer $ group object object-spec PackedValue
+          triadica.math :refer $ square
+          triadica.vector :refer $ &v+ v-cross v-scale v-dot &v- v-normalize v-length
+          triadica.core :refer $ dynamic-number-list-field dynamic-number-field
+          triadica.global :refer $ SceneTree
     'triadica.comp.stitch $ %{} 'FileEntry
       :defs $ {}
-        'StitchProps $ %{} 'CodeEntry (:doc |)
+        'StitchProps $ %{} 'CodeEntry
           :code $ quote $ defstruct StitchProps
             :chars $ List Number
             :position $ List Number
             :hit-region $ Option HitRegion
-          :examples $ []
           :schema $ quote StructDef
-        'comp-stitch $ %{} 'CodeEntry (:doc |)
+        'comp-stitch $ %{} 'CodeEntry
           :code $ quote $ defn comp-stitch (props)
             let
                 chars $ :chars props
@@ -2675,14 +2543,12 @@
                                   = |1 $ &str:slice pattern data-idx $ inc data-idx
                                   , 1 0
                               Map Tag PackedValue
-          :examples $ []
           :schema $ quote $ Fn StitchProps (-> SceneTree) (:features :js-ffi)
-        'stitch-props $ %{} 'CodeEntry (:doc |)
+        'stitch-props $ %{} 'CodeEntry
           :code $ quote $ defn stitch-props (chars)
             StitchProps :chars chars :position ([] 0 0 0) :hit-region None
-          :examples $ []
           :schema $ quote $ Fn (List Number) (-> StitchProps)
-        'stitch-strokes $ %{} 'CodeEntry (:doc |)
+        'stitch-strokes $ %{} 'CodeEntry
           :code $ quote $ def stitch-strokes
             let
                 shift 0.2
@@ -2778,31 +2644,27 @@
                           {}
                             :position $ &v+ base-bottom-left $ [] -0.2 -0.2 0
                             :data base-idx-next
-          :examples $ []
           :schema $ quote $ List (Map Tag PackedValue)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns triadica.comp.stitch
-          :require
-            triadica.config :refer $ inline-shader
-            triadica.alias :refer $ group object object-spec PackedValue
-            triadica.math :refer $ square
-            triadica.vector :refer $ &v+ v-cross v-scale v-dot &v-
-            triadica.core :refer $ dynamic-number-list-field dynamic-number-field
-            triadica.global :refer $ SceneTree HitRegion
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns triadica.comp.stitch $ :require
+          triadica.config :refer $ inline-shader
+          triadica.alias :refer $ group object object-spec PackedValue
+          triadica.math :refer $ square
+          triadica.vector :refer $ &v+ v-cross v-scale v-dot &v-
+          triadica.core :refer $ dynamic-number-list-field dynamic-number-field
+          triadica.global :refer $ SceneTree HitRegion
     'triadica.comp.tabs $ %{} 'FileEntry
       :defs $ {}
-        'TabEntry $ %{} 'CodeEntry (:doc |)
+        'TabEntry $ %{} 'CodeEntry
           :code $ quote $ defstruct TabEntry (:key Tag)
             :position $ List Number
-          :examples $ []
           :schema $ quote StructDef
-        'TabsProps $ %{} 'CodeEntry (:doc |)
+        'TabsProps $ %{} 'CodeEntry
           :code $ quote $ defstruct TabsProps
             :position $ List Number
             :selected $ Option Tag
-          :examples $ []
           :schema $ quote StructDef
-        'comp-tabs $ %{} 'CodeEntry (:doc |)
+        'comp-tabs $ %{} 'CodeEntry
           :code $ quote $ defn comp-tabs (entries props on-click)
             let
                 base-position $ :position props
@@ -2844,7 +2706,6 @@
                           stitch-pos $ &v+ position $ [] 30 10 0
                         comp-stitch $ StitchProps :chars ([] v) :position stitch-pos :hit-region $ Some
                           assoc (hit-region stitch-pos 20) :on-hit $ Some on-hit-fn
-          :examples $ []
           :schema $ quote $ Fn (List TabEntry) TabsProps
             Fn Tag
               Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
@@ -2852,31 +2713,27 @@
               :features :io :js-ffi :state
             -> SceneTree
             :features :js-ffi
-        'dice-shape-points $ %{} 'CodeEntry (:doc |)
+        'dice-shape-points $ %{} 'CodeEntry
           :code $ quote $ def dice-shape-points
             [] ([] 1 0 0) ([] -1 0 0) ([] 0 1 0) ([] 0 -1 0) ([] 0 0 1) ([] 0 0 -1)
-          :examples $ []
           :schema $ quote $ List (List Number)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns triadica.comp.tabs
-          :require
-            triadica.config :refer $ inline-shader
-            triadica.alias :refer $ group object object-spec
-            triadica.comp.stitch :refer $ comp-stitch StitchProps
-            triadica.vector :refer $ &v+
-            triadica.core :refer $ dynamic-number-list-field
-            triadica.global :refer $ SceneTree DispatchOp hit-region
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns triadica.comp.tabs $ :require
+          triadica.config :refer $ inline-shader
+          triadica.alias :refer $ group object object-spec
+          triadica.comp.stitch :refer $ comp-stitch StitchProps
+          triadica.vector :refer $ &v+
+          triadica.core :refer $ dynamic-number-list-field
+          triadica.global :refer $ SceneTree DispatchOp hit-region
     'triadica.config $ %{} 'FileEntry
       :defs $ {}
-        '*shader-programs $ %{} 'CodeEntry (:doc |)
+        '*shader-programs $ %{} 'CodeEntry
           :code $ quote $ defref *shader-programs ({})
-          :examples $ []
           :schema $ quote $ Ref (Map String JsObject)
-        'back-cone-scale $ %{} 'CodeEntry (:doc |)
+        'back-cone-scale $ %{} 'CodeEntry
           :code $ quote $ def back-cone-scale 0.1
-          :examples $ []
           :schema $ quote Number
-        'cached-build-program $ %{} 'CodeEntry (:doc |)
+        'cached-build-program $ %{} 'CodeEntry
           :code $ quote $ defn cached-build-program (gl vs fs)
             let
                 caches @*shader-programs
@@ -2891,55 +2748,44 @@
                         , &unit
                   swap! *shader-programs assoc field program
                   , program
-          :examples $ []
           :schema $ quote $ Fn JsObject String String (-> JsObject) (:features :js-ffi :state) (:open :decode)
-        'detect-mobile? $ %{} 'CodeEntry (:doc |)
+        'detect-mobile? $ %{} 'CodeEntry
           :code $ quote $ defn detect-mobile? ()
             <
               :width $ viewport
               , 768
-          :examples $ []
           :schema $ quote $ Fn (-> Bool) (:features :js-ffi)
-        'dev? $ %{} 'CodeEntry (:doc |)
+        'dev? $ %{} 'CodeEntry
           :code $ quote $ def dev?
             = |dev $ .unwrap-or (get-env |mode) |release
-          :examples $ []
           :schema $ quote Bool
-        'dpr $ %{} 'CodeEntry (:doc |)
+        'dpr $ %{} 'CodeEntry
           :code $ quote $ def dpr
             :device-pixel-ratio $ viewport
-          :examples $ []
           :schema $ quote Number
-        'glsl-colors-code $ %{} 'CodeEntry (:doc |)
+        'glsl-colors-code $ %{} 'CodeEntry
           :code $ quote $ def glsl-colors-code (inline-shader |triadica-colors.glsl)
-          :examples $ []
           :schema $ quote String
-        'glsl-hsluv-code $ %{} 'CodeEntry (:doc |)
+        'glsl-hsluv-code $ %{} 'CodeEntry
           :code $ quote $ def glsl-hsluv-code (inline-shader |triadica-hsluv.glsl)
-          :examples $ []
           :schema $ quote String
-        'glsl-noises-code $ %{} 'CodeEntry (:doc |)
+        'glsl-noises-code $ %{} 'CodeEntry
           :code $ quote $ def glsl-noises-code (inline-shader |triadica-noises.glsl)
-          :examples $ []
           :schema $ quote String
-        'glsl-perspective-code $ %{} 'CodeEntry (:doc |)
+        'glsl-perspective-code $ %{} 'CodeEntry
           :code $ quote $ def glsl-perspective-code (inline-shader |triadica-perspective.glsl)
-          :examples $ []
           :schema $ quote String
-        'glsl-rotation-code $ %{} 'CodeEntry (:doc |)
+        'glsl-rotation-code $ %{} 'CodeEntry
           :code $ quote $ def glsl-rotation-code (inline-shader |triadica-rotation.glsl)
-          :examples $ []
           :schema $ quote String
-        'half-pi $ %{} 'CodeEntry (:doc |)
+        'half-pi $ %{} 'CodeEntry
           :code $ quote $ def half-pi (* 0.5 &PI)
-          :examples $ []
           :schema $ quote Number
-        'hide-tabs? $ %{} 'CodeEntry (:doc |)
+        'hide-tabs? $ %{} 'CodeEntry
           :code $ quote $ def hide-tabs?
             = |true $ .unwrap-or (get-env |hide-tabs) |false
-          :examples $ []
           :schema $ quote Bool
-        'inline-shader $ %{} 'CodeEntry (:doc |)
+        'inline-shader $ %{} 'CodeEntry
           :code $ quote $ defmacro inline-shader (name)
             let
                 shader $ if (blank? calcit-dirname) (str |shaders/ name)
@@ -2947,59 +2793,49 @@
                       dir $ if (ends-with? calcit-dirname |/) calcit-dirname $ str calcit-dirname |/
                     str dir |shaders/ name
               quasiquote $ include-text ~shader
-          :examples $ []
           :schema $ quote $ Macro Syntax
             -> $ Expr String
-        'mobile? $ %{} 'CodeEntry (:doc |)
+        'mobile? $ %{} 'CodeEntry
           :code $ quote $ def mobile? (detect-mobile?)
-          :examples $ []
           :schema $ quote Bool
-        'post-effect? $ %{} 'CodeEntry (:doc |)
+        'post-effect? $ %{} 'CodeEntry
           :code $ quote $ def post-effect?
             = |on $ .unwrap-or (get-env |effect) |on
-          :examples $ []
           :schema $ quote Bool
-        'replace-fragment-shader $ %{} 'CodeEntry (:doc |)
+        'replace-fragment-shader $ %{} 'CodeEntry
           :code $ quote $ defn replace-fragment-shader (fs)
             let
                 colors-replaced $ js-ffi.contract/expect-string |shader.replace $ .!replace fs |{{triadica_colors}} glsl-colors-code
                 noises-replaced $ js-ffi.contract/expect-string |shader.replace $ .!replace colors-replaced |{{triadica_noises}} glsl-noises-code
               js-ffi.contract/expect-string |shader.replace $ .!replace noises-replaced |{{triadica_hsluv}} glsl-hsluv-code
-          :examples $ []
           :schema $ quote $ Fn String (-> String) (:features :js-ffi)
-        'replace-vertex-shader $ %{} 'CodeEntry (:doc |)
+        'replace-vertex-shader $ %{} 'CodeEntry
           :code $ quote $ defn replace-vertex-shader (vs)
             let
                 perspective-replaced $ js-ffi.contract/expect-string |shader.replace $ .!replace vs |{{triadica_perspective}} glsl-perspective-code
                 noises-replaced $ js-ffi.contract/expect-string |shader.replace $ .!replace perspective-replaced |{{triadica_noises}} glsl-noises-code
               js-ffi.contract/expect-string |shader.replace $ .!replace noises-replaced |{{triadica_rotation}} glsl-rotation-code
-          :examples $ []
           :schema $ quote $ Fn String (-> String) (:features :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns triadica.config
-          :require (|mobile-detect :default mobile-detect) (|twgl.js :as twgl)
-            triadica.$meta :refer $ calcit-dirname
-            |bottom-tip :default hud!
-            js-ffi.browser :refer $ viewport
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns triadica.config $ :require (|mobile-detect :default mobile-detect) (|twgl.js :as twgl)
+          triadica.$meta :refer $ calcit-dirname
+          |bottom-tip :default hud!
+          js-ffi.browser :refer $ viewport
     'triadica.core $ %{} 'FileEntry
       :defs $ {}
-        '*draw-fb $ %{} 'CodeEntry (:doc |)
+        '*draw-fb $ %{} 'CodeEntry
           :code $ quote $ defref *draw-fb None
-          :examples $ []
           :schema $ quote $ Ref (Option FramebufferCache)
-        '*effect-x-fb $ %{} 'CodeEntry (:doc |)
+        '*effect-x-fb $ %{} 'CodeEntry
           :code $ quote $ defref *effect-x-fb None
-          :examples $ []
           :schema $ quote $ Ref (Option FramebufferCache)
-        '*effect-y-fb $ %{} 'CodeEntry (:doc |)
+        '*effect-y-fb $ %{} 'CodeEntry
           :code $ quote $ defref *effect-y-fb None
-          :examples $ []
           :schema $ quote $ Ref (Option FramebufferCache)
-        '*paint-pending? $ %{} 'CodeEntry (:doc |)
+        '*paint-pending? $ %{} 'CodeEntry
           :code $ quote $ defref *paint-pending? false
-          :examples $ []
           :schema $ quote $ Ref Bool
-        '>> $ %{} 'CodeEntry (:doc |)
+        '>> $ %{} 'CodeEntry
           :code $ quote $ defn >> (states k)
             let
                 parent-cursor $ :cursor states
@@ -3008,55 +2844,47 @@
                   (:some existing) existing
                   (:none) (empty-state-tree)
               assoc branch :cursor $ conj parent-cursor k
-          :examples $ []
           :schema $ quote $ Fn StateTree Tag (-> StateTree)
-        'AttachmentsHost $ %{} 'CodeEntry (:doc |)
+        'AttachmentsHost $ %{} 'CodeEntry
           :code $ quote $ deftrait AttachmentsHost (:first 'JsObject)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :first |0
           :schema $ quote Trait
           :tags $ #{} :ffi :js-host
-        'FramebufferCache $ %{} 'CodeEntry (:doc |)
+        'FramebufferCache $ %{} 'CodeEntry
           :code $ quote $ defstruct FramebufferCache (:width Number) (:height Number) (:framebuffer JsObject)
-          :examples $ []
           :schema $ quote StructDef
-        'FramebufferInfoHost $ %{} 'CodeEntry (:doc |)
+        'FramebufferInfoHost $ %{} 'CodeEntry
           :code $ quote $ deftrait FramebufferInfoHost (:attachments 'JsObject)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :attachments |attachments
           :schema $ quote Trait
           :tags $ #{} :ffi :js-host
-        'HitTarget $ %{} 'CodeEntry (:doc |)
+        'HitTarget $ %{} 'CodeEntry
           :code $ quote $ defstruct HitTarget (:distance Number)
             :handler $ Fn MouseEventHost
               Fn DispatchOp Any (-> Unit) (:features :state :io :js-ffi)
               -> Unit
               :features :state :io :js-ffi
             :coord $ Option $ List Number
-          :examples $ []
           :schema $ quote StructDef
-        'NumericArrayNode $ %{} 'CodeEntry (:doc |)
+        'NumericArrayNode $ %{} 'CodeEntry
           :code $ quote $ defunion NumericArrayNode Number (List NumericArrayNode)
-          :examples $ []
           :schema $ quote UnionDef
-        'ProgramInfoHost $ %{} 'CodeEntry (:doc |)
+        'ProgramInfoHost $ %{} 'CodeEntry
           :code $ quote $ deftrait ProgramInfoHost (:program 'JsObject)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :program |program
           :schema $ quote Trait
           :tags $ #{} :ffi :js-host
-        'WebGLClearHost $ %{} 'CodeEntry (:doc |)
+        'WebGLClearHost $ %{} 'CodeEntry
           :code $ quote $ deftrait WebGLClearHost (:color-buffer-bit 'Number) (:depth-buffer-bit 'Number)
             .clear-color! $ Fn WebGLClearHost Number Number Number Number $ -> Unit
             .clear! $ Fn WebGLClearHost Number $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:clear! |clear) (:clear-color! |clearColor) (:color-buffer-bit |COLOR_BUFFER_BIT) (:depth-buffer-bit |DEPTH_BUFFER_BIT)
           :schema $ quote Trait
-        'WebGLDrawHost $ %{} 'CodeEntry (:doc |)
+        'WebGLDrawHost $ %{} 'CodeEntry
           :code $ quote $ deftrait WebGLDrawHost (:canvas 'JsObject) (:triangles 'Number) (:depth-test 'Number)
             .use-program! $ Fn WebGLDrawHost JsObject $ -> Unit
             .disable! $ Fn WebGLDrawHost Number $ -> Unit
@@ -3065,12 +2893,11 @@
             .depth-func! $ Fn WebGLDrawHost Number $ -> Unit
             .depth-mask! $ Fn WebGLDrawHost Bool $ -> Unit
             .blend-func! $ Fn WebGLDrawHost Number Number $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:blend-func! |blendFunc) (:canvas |canvas) (:depth-func! |depthFunc) (:depth-mask! |depthMask) (:depth-test |DEPTH_TEST) (:disable! |disable) (:enable! |enable) (:triangles |TRIANGLES) (:use-program! |useProgram) (:viewport! |viewport)
           :schema $ quote Trait
           :tags $ #{} :ffi :js-host
-        'blur-at-direction $ %{} 'CodeEntry (:doc |)
+        'blur-at-direction $ %{} 'CodeEntry
           :code $ quote $ defn blur-at-direction (gl from-fb to-fb direction program buffer)
             let
                 gl-host $ js-cast gl 'triadica.core/WebGLDrawHost
@@ -3086,18 +2913,16 @@
               twgl/setUniforms program $ calcit.js/&js-object :tex1 texture :direction direction
               twgl/drawBufferInfo gl buffer triangles
               , &unit
-          :examples $ []
           :schema $ quote $ Fn JsObject JsObject JsObject Number JsObject JsObject (-> Unit) (:features :js-ffi)
-        'clear-gl! $ %{} 'CodeEntry (:doc |)
+        'clear-gl! $ %{} 'CodeEntry
           :code $ quote $ defn clear-gl! (gl)
             let
                 host $ js-cast gl 'triadica.core/WebGLClearHost
               host .clear-color! 0 0 0 1
               host .clear! $ bit-or (host :color-buffer-bit) (host :depth-buffer-bit)
               , &unit
-          :examples $ []
           :schema $ quote $ Fn JsObject (-> Unit) (:features :js-ffi)
-        'create-attribute-array $ %{} 'CodeEntry (:doc |)
+        'create-attribute-array $ %{} 'CodeEntry
           :code $ quote $ defn create-attribute-array (points)
             let
                 p0 $ .unwrap-or (.first points) ([])
@@ -3111,12 +2936,11 @@
                 fn-type $ Fn Number Number (-> Number) (:features :js-ffi)
                 calcit.js/aset position-array idx x
               , position-array
-          :examples $ []
           :schema $ quote $ Fn
             List $ List Number
             -> JsObject
             :features :js-ffi
-        'create-scalar-attribute-array $ %{} 'CodeEntry (:doc |)
+        'create-scalar-attribute-array $ %{} 'CodeEntry
           :code $ quote $ defn create-scalar-attribute-array (points)
             let
                 position-array $ js-ffi.contract/expect-object |twgl.createAugmentedTypedArray $ .!createAugmentedTypedArray twgl/primitives 1 (.len points)
@@ -3124,23 +2948,20 @@
                 fn-type $ Fn Number Number (-> Number) (:features :js-ffi)
                 calcit.js/aset position-array idx x
               , position-array
-          :examples $ []
           :schema $ quote $ Fn (List Number) (-> JsObject) (:features :js-ffi)
-        'dynamic-bool-field $ %{} 'CodeEntry (:doc |)
+        'dynamic-bool-field $ %{} 'CodeEntry
           :code $ quote $ defn dynamic-bool-field (source key fallback)
             match (get source key)
               (:some value)
                 if (bool? value) value fallback
               (:none) fallback
-          :examples $ []
           :schema $ quote $ Fn (Map Tag V) Tag Bool (-> Bool) (:generics V) (:open :decode)
-        'dynamic-number-field $ %{} 'CodeEntry (:doc |)
+        'dynamic-number-field $ %{} 'CodeEntry
           :code $ quote $ defn dynamic-number-field (source key fallback)
             match (get source key)
               (:some value)
                 if (number? value) value fallback
               (:none) fallback
-          :examples $ []
           :schema $ quote $ Fn (Map Tag V) Tag Number (-> Number) (:generics V) (:open :decode)
           :tests $ [] $ %{} 'TestEntry (:name |preserves-optional-field-values)
             :code $ quote $ do
@@ -3151,7 +2972,7 @@
               assert= false $ dynamic-bool-field
                 {} $ :v false
                 , :v true
-        'find-nearest $ %{} 'CodeEntry (:doc |)
+        'find-nearest $ %{} 'CodeEntry
           :code $ quote $ defn find-nearest (xs)
             if (empty? xs) None $ let
                 candidate $ .unwrap $ assert-type (first xs) (Option HitTarget)
@@ -3163,15 +2984,13 @@
                     < (:distance candidate) (:distance nearest)
                     Some candidate
                     , remaining
-          :examples $ []
           :schema $ quote $ Fn (List HitTarget)
             -> $ Option HitTarget
-        'flatten-objects $ %{} 'CodeEntry (:doc |)
+        'flatten-objects $ %{} 'CodeEntry
           :code $ quote $ defn flatten-objects (tree)
             match tree
               (:group children) (mapcat children flatten-objects)
               (:object obj) ([] obj)
-          :examples $ []
           :schema $ quote $ Fn SceneTree
             -> $ List SceneObject
           :tests $ [] $ %{} 'TestEntry (:name |preserves-node-kind-and-order)
@@ -3184,14 +3003,13 @@
               assert= 2 $ .len flattened
               assert= :lines $ :draw-mode $ .unwrap (nth flattened 0)
               assert= :triangles $ :draw-mode $ .unwrap (nth flattened 1)
-        'framebuffer-first-texture $ %{} 'CodeEntry (:doc |)
+        'framebuffer-first-texture $ %{} 'CodeEntry
           :code $ quote $ defn framebuffer-first-texture (framebuffer)
             let
                 attachments $ host-object-field |framebuffer.attachments framebuffer |attachments
               host-object-field |framebuffer.attachments.0 attachments |0
-          :examples $ []
           :schema $ quote $ Fn JsObject (-> JsObject) (:features :js-ffi)
-        'handle-screen-click! $ %{} 'CodeEntry (:doc |)
+        'handle-screen-click! $ %{} 'CodeEntry
           :code $ quote $ defn handle-screen-click! (event)
             let
                 x $ &- (event :client-x)
@@ -3232,9 +3050,8 @@
                       :handler nearest
                       , event @*proxied-dispatch
                     , &unit
-          :examples $ []
           :schema $ quote $ Fn MouseEventHost (-> Unit) (:features :io :js-ffi :state)
-        'handle-screen-mousedown! $ %{} 'CodeEntry (:doc |)
+        'handle-screen-mousedown! $ %{} 'CodeEntry
           :code $ quote $ defn handle-screen-mousedown! (event)
             let
                 x $ &- (event :client-x)
@@ -3277,9 +3094,8 @@
                       (:none) &unit
                     (:handler nearest) event @*proxied-dispatch
                     , &unit
-          :examples $ []
           :schema $ quote $ Fn MouseEventHost (-> Unit) (:features :io :js-ffi :state)
-        'handle-screen-mousemove! $ %{} 'CodeEntry (:doc |)
+        'handle-screen-mousemove! $ %{} 'CodeEntry
           :code $ quote $ defn handle-screen-mousemove! (event)
             let
                 paths @*mouse-holding-paths
@@ -3301,9 +3117,8 @@
                                   (:some on-move) (on-move event @*proxied-dispatch)
                     , &unit
             , &unit
-          :examples $ []
           :schema $ quote $ Fn MouseEventHost (-> Unit) (:features :io :js-ffi :state)
-        'handle-screen-mouseup! $ %{} 'CodeEntry (:doc |)
+        'handle-screen-mouseup! $ %{} 'CodeEntry
           :code $ quote $ defn handle-screen-mouseup! (event)
             let
                 paths @*mouse-holding-paths
@@ -3326,19 +3141,16 @@
                       , &unit
                   reset! *mouse-holding-paths $ []
             , &unit
-          :examples $ []
           :schema $ quote $ Fn MouseEventHost (-> Unit) (:features :io :js-ffi :state)
-        'host-number-field $ %{} 'CodeEntry (:doc |)
+        'host-number-field $ %{} 'CodeEntry
           :code $ quote $ defn host-number-field (label object key)
             expect-number label $ object-field label object key
-          :examples $ []
           :schema $ quote $ Fn String JsObject String (-> Number) (:features :js-ffi)
-        'host-object-field $ %{} 'CodeEntry (:doc |)
+        'host-object-field $ %{} 'CodeEntry
           :code $ quote $ defn host-object-field (label object key)
             expect-object label $ object-field label object key
-          :examples $ []
           :schema $ quote $ Fn String JsObject String (-> JsObject) (:features :js-ffi)
-        'load-objects! $ %{} 'CodeEntry (:doc |)
+        'load-objects! $ %{} 'CodeEntry
           :code $ quote $ defn load-objects! (tree dispatch!)
             let
                 gl $ .unwrap @*gl-context
@@ -3356,12 +3168,11 @@
                       fn-type $ Fn JsObject (-> JsObject) (:features :js-ffi)
                       object-uniforms obj uniforms
                   , &unit
-          :examples $ []
           :schema $ quote $ Fn SceneTree
             Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
             -> Unit
             :features :io :js-ffi :state
-        'load-sized-buffer! $ %{} 'CodeEntry (:doc |)
+        'load-sized-buffer! $ %{} 'CodeEntry
           :code $ quote $ defn load-sized-buffer! (gl *fb-ref w h)
             let
                 cached-framebuffer $ match @*fb-ref
@@ -3380,11 +3191,10 @@
                       fresh $ js-ffi.contract/expect-object |twgl.createFramebufferInfo $ twgl/createFramebufferInfo gl
                     reset! *fb-ref $ Some $ FramebufferCache :width w :height h :framebuffer fresh
                     , fresh
-          :examples $ []
           :schema $ quote $ Fn JsObject
             Ref $ Option FramebufferCache
             , Number Number (-> JsObject) (:features :js-ffi :state)
-        'load-tree-node $ %{} 'CodeEntry (:doc |)
+        'load-tree-node $ %{} 'CodeEntry
           :code $ quote $ defn load-tree-node (tree path)
             loop
                 node tree
@@ -3401,7 +3211,6 @@
                         (:none) None
                         (:some child)
                           recur child $ rest remaining
-          :examples $ []
           :schema $ quote $ Fn SceneTree (List Number)
             -> $ Option SceneTree
           :tests $ [] $ %{} 'TestEntry (:name |resolves-legacy-child-paths)
@@ -3416,14 +3225,13 @@
                 load-tree-node root $ [] 0 0
               assert= None $ load-tree-node root $ [] -1
               assert= None $ load-tree-node root $ [] 0 1
-        'mutably-write-array! $ %{} 'CodeEntry (:doc |)
+        'mutably-write-array! $ %{} 'CodeEntry
           :code $ quote $ defn mutably-write-array! (data write-array!)
             match data
               (Number value) (write-array! value)
               (List children)
                 &doseq (child children) (mutably-write-array! child write-array!)
             , &unit
-          :examples $ []
           :schema $ quote $ Fn NumericArrayNode
             Fn Number $ -> Unit
             -> Unit
@@ -3441,16 +3249,15 @@
                   , NumericArrayNode
               mutably-write-array! input write!
               assert= ([] 1 2 3 4) @values
-        'object-uniforms $ %{} 'CodeEntry (:doc |)
+        'object-uniforms $ %{} 'CodeEntry
           :code $ quote $ defn object-uniforms (obj uniforms)
             let
                 el-uniforms $ match (:get-uniforms obj)
                   (:some get-u) (get-u)
                   (:none) (calcit.js/&js-object)
               js-ffi.contract/expect-object |uniforms.assign $ js/Object.assign el-uniforms uniforms
-          :examples $ []
           :schema $ quote $ Fn SceneObject JsObject (-> JsObject) (:features :js-ffi)
-        'on-control-event $ %{} 'CodeEntry (:doc |)
+        'on-control-event $ %{} 'CodeEntry
           :code $ quote $ defn on-control-event (elapsed states delta)
             let
                 l-move $ map (:left-move states) refine-strength
@@ -3489,9 +3296,8 @@
                   not= r-move $ [] 0 0
                 paint-canvas!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn Number ControlState ControlDelta (-> Unit) (:features :io :state)
-        'paint-canvas! $ %{} 'CodeEntry (:doc |)
+        'paint-canvas! $ %{} 'CodeEntry
           :code $ quote $ defn paint-canvas! ()
             when (not @*paint-pending?) (reset! *paint-pending? true)
               js-ffi.browser/request-animation-frame! $ fn (timestamp)
@@ -3588,15 +3394,13 @@
                       twgl/drawBufferInfo gl mix-buffer-info $ host-number-field |gl.TRIANGLES gl |TRIANGLES
                 , &unit
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'present-field $ %{} 'CodeEntry (:doc |)
+        'present-field $ %{} 'CodeEntry
           :code $ quote $ defn present-field (source key)
             match (get source key)
               (:some value)
                 if (nil? value) None $ Some value
               (:none) None
-          :examples $ []
           :schema $ quote $ Fn (Map Tag V) Tag
             -> $ Option V
             :generics V
@@ -3612,20 +3416,18 @@
                 present-field
                   {} $ :v 0
                   , :v
-        'refine-strength $ %{} 'CodeEntry (:doc |)
+        'refine-strength $ %{} 'CodeEntry
           :code $ quote $ defn refine-strength (x)
             &* x $ sqrt $ abs (&* x 0.02)
-          :examples $ []
           :schema $ quote $ Fn Number (-> Number)
-        'reset-canvas-size! $ %{} 'CodeEntry (:doc |)
+        'reset-canvas-size! $ %{} 'CodeEntry
           :code $ quote $ defn reset-canvas-size! (canvas)
             let
                 viewport-data $ viewport
               element-set-attribute! canvas |style $ str |width: (:width viewport-data) |px;height: (:height viewport-data) |px
               , &unit
-          :examples $ []
           :schema $ quote $ Fn DomElementHost (-> Unit)
-        'setup-mouse-events! $ %{} 'CodeEntry (:doc |)
+        'setup-mouse-events! $ %{} 'CodeEntry
           :code $ quote $ defn setup-mouse-events! (canvas)
             calcit.js/set! (.-onclick canvas) handle-screen-click!
             calcit.js/set! (.-onpointerdown canvas) handle-screen-mousedown!
@@ -3633,9 +3435,8 @@
             calcit.js/set! (.-onpointerup canvas) handle-screen-mouseup!
             calcit.js/set! (.-onpointerleave canvas) handle-screen-mouseup!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn DomElementHost (-> Unit) (:features :io :js-ffi :state)
-        'traverse-tree $ %{} 'CodeEntry (:doc |)
+        'traverse-tree $ %{} 'CodeEntry
           :code $ quote $ defn traverse-tree (tree coord cb)
             match tree
               (:object obj)
@@ -3646,12 +3447,11 @@
                     fn-type $ Fn Number SceneTree (-> Unit) (:features :io :js-ffi :state)
                     traverse-tree child (conj coord idx) cb
                   , &unit
-          :examples $ []
           :schema $ quote $ Fn SceneTree (List Number)
             Fn SceneObject (List Number) (-> Unit) (:features :io :js-ffi :state)
             -> Unit
             :features :io :js-ffi :state
-        'update-states $ %{} 'CodeEntry (:doc |)
+        'update-states $ %{} 'CodeEntry
           :code $ quote $ defn update-states (states cursor new-state)
             match (.first cursor)
               (:none)
@@ -3664,7 +3464,6 @@
                       (:none) (empty-state-tree)
                     next-child $ update-states child (rest cursor) new-state
                   assoc states :children $ assoc (:children states) k next-child
-          :examples $ []
           :schema $ quote $ Fn StateTree (List Tag) Any (-> StateTree)
           :tests $ [] $ %{} 'TestEntry (:name |state-pair-keeps-payload)
             :code $ quote $ let
@@ -3675,60 +3474,52 @@
                 (:some boxed)
                   assert= (Some 42) (any:downcast boxed Number)
                 (:none) (assert= true false)
-        'window-number $ %{} 'CodeEntry (:doc |)
+        'window-number $ %{} 'CodeEntry
           :code $ quote $ defn window-number (value fallback)
             fn-type $ Fn (JsNullish JsObject) Number (-> Number) (:features :js-ffi)
             if (js-present? value) (expect-number |window-number value) fallback
-          :examples $ []
           :schema $ quote $ Fn (JsNullish JsObject) Number (-> Number) (:features :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns triadica.core
-          :require
-            touch-control.core :refer $ render-control! ControlState ControlDelta
-            triadica.global :refer $ *objects-buffer *gl-context *proxied-dispatch *objects-tree *mouse-holding-paths *uniform-data DispatchOp HitRegion SceneObject SceneTree StateTree empty-state-tree
-            triadica.perspective :refer $ *viewer-position *viewer-forward *viewer-upward transform-3d new-lookat-point move-viewer-by! rotate-glance-by! spin-glance-by!
-            triadica.hud :refer $ hud-display
-            |twgl.js :as twgl
-            triadica.math :refer $ c-distance
-            triadica.config :refer $ half-pi mobile? post-effect? dpr back-cone-scale inline-shader cached-build-program
-            js-ffi.browser :refer $ DomElementHost MouseEventHost viewport element-set-attribute!
-            triadica.vector :refer $ &v+ &v- v-normalize v-cross v-length
-            js-ffi.contract :refer $ expect-number expect-object object-field
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns triadica.core $ :require
+          touch-control.core :refer $ render-control! ControlState ControlDelta
+          triadica.global :refer $ *objects-buffer *gl-context *proxied-dispatch *objects-tree *mouse-holding-paths *uniform-data DispatchOp HitRegion SceneObject SceneTree StateTree empty-state-tree
+          triadica.perspective :refer $ *viewer-position *viewer-forward *viewer-upward transform-3d new-lookat-point move-viewer-by! rotate-glance-by! spin-glance-by!
+          triadica.hud :refer $ hud-display
+          |twgl.js :as twgl
+          triadica.math :refer $ c-distance
+          triadica.config :refer $ half-pi mobile? post-effect? dpr back-cone-scale inline-shader cached-build-program
+          js-ffi.browser :refer $ DomElementHost MouseEventHost viewport element-set-attribute!
+          triadica.vector :refer $ &v+ &v- v-normalize v-cross v-length
+          js-ffi.contract :refer $ expect-number expect-object object-field
     'triadica.global $ %{} 'FileEntry
       :defs $ {}
-        '*gl-context $ %{} 'CodeEntry (:doc |)
+        '*gl-context $ %{} 'CodeEntry
           :code $ quote $ defref *gl-context None
-          :examples $ []
           :schema $ quote $ Ref (Option JsObject)
-        '*mouse-holding-paths $ %{} 'CodeEntry (:doc |)
+        '*mouse-holding-paths $ %{} 'CodeEntry
           :code $ quote $ defref *mouse-holding-paths
             noted "|handling move events" $ []
-          :examples $ []
           :schema $ quote $ Ref
             List $ List Number
-        '*objects-buffer $ %{} 'CodeEntry (:doc |)
+        '*objects-buffer $ %{} 'CodeEntry
           :code $ quote $ defref *objects-buffer ([])
-          :examples $ []
           :schema $ quote $ Ref (List RenderBuffer)
-        '*objects-tree $ %{} 'CodeEntry (:doc |)
+        '*objects-tree $ %{} 'CodeEntry
           :code $ quote $ defref *objects-tree
             noted |tree-for-rendering-and-events $ SceneTree :group $ []
-          :examples $ []
           :schema $ quote $ Ref SceneTree
-        '*proxied-dispatch $ %{} 'CodeEntry (:doc |)
+        '*proxied-dispatch $ %{} 'CodeEntry
           :code $ quote $ defref *proxied-dispatch
             fn (op data)
               fn-type $ Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
               println "|not rendered yet"
-          :examples $ []
           :schema $ quote $ Ref
             Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
-        'DispatchOp $ %{} 'CodeEntry (:doc |)
+        'DispatchOp $ %{} 'CodeEntry
           :code $ quote $ defenum DispatchOp (:action Tag)
             :state $ List Tag
-          :examples $ []
           :schema $ quote EnumDef
-        'HitRegion $ %{} 'CodeEntry (:doc |)
+        'HitRegion $ %{} 'CodeEntry
           :code $ quote $ defstruct HitRegion
             :position $ List Number
             :radius Number
@@ -3748,57 +3539,48 @@
               Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
               -> Unit
               :features :io :js-ffi :state
-          :examples $ []
           :schema $ quote StructDef
-        'RenderBuffer $ %{} 'CodeEntry (:doc |)
+        'RenderBuffer $ %{} 'CodeEntry
           :code $ quote $ defstruct RenderBuffer (:program JsObject) (:buffer JsObject) (:draw-mode Tag)
             :uniforms $ Fn JsObject $ -> JsObject
-          :examples $ []
           :schema $ quote StructDef
-        'SceneObject $ %{} 'CodeEntry (:doc |)
+        'SceneObject $ %{} 'CodeEntry
           :code $ quote $ defstruct SceneObject (:draw-mode Tag) (:vertex-shader String) (:fragment-shader String)
             :arrays $ Option JsObject
             :get-uniforms $ Option $ Fn (-> JsObject) (:features :js-ffi)
             :hit-region $ Option HitRegion
-          :examples $ []
           :schema $ quote StructDef
-        'SceneTree $ %{} 'CodeEntry (:doc |)
+        'SceneTree $ %{} 'CodeEntry
           :code $ quote $ defenum SceneTree (:object SceneObject)
             :group $ List SceneTree
-          :examples $ []
           :schema $ quote EnumDef
-        'StateTree $ %{} 'CodeEntry (:doc |)
+        'StateTree $ %{} 'CodeEntry
           :code $ quote $ defstruct StateTree
             :cursor $ List Tag
             :data $ Option Any
             :children $ Map Tag StateTree
-          :examples $ []
           :schema $ quote StructDef
-        'empty-state-tree $ %{} 'CodeEntry (:doc |)
+        'empty-state-tree $ %{} 'CodeEntry
           :code $ quote $ defn empty-state-tree ()
             StateTree :cursor ([]) :data None :children $ {}
-          :examples $ []
           :schema $ quote $ Fn (-> StateTree)
-        'hit-region $ %{} 'CodeEntry (:doc |)
+        'hit-region $ %{} 'CodeEntry
           :code $ quote $ defn hit-region (position radius)
             HitRegion :position position :radius radius :on-hit None :on-mousedown None :on-mousemove None :on-mouseup None
-          :examples $ []
           :schema $ quote $ Fn (List Number) Number (-> HitRegion)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns triadica.global
-          :require $ js-ffi.browser :refer $ MouseEventHost
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns triadica.global $ :require
+          js-ffi.browser :refer $ MouseEventHost
     'triadica.hud $ %{} 'FileEntry
       :defs $ {}
-        '*debug-info $ %{} 'CodeEntry (:doc |)
+        '*debug-info $ %{} 'CodeEntry
           :code $ quote $ defref *debug-info ({})
-          :examples $ []
           :schema $ quote $ Ref
             Map String $ List Number
-        'css-debug $ %{} 'CodeEntry (:doc |)
+        'css-debug $ %{} 'CodeEntry
           :code $ quote $ def css-debug "|color: white; font-family: menlo,monospace; padding: 6px 8px; border-radius: 6px; position: absolute; top: 0; left: 0; margin: 0; font-size: 10px; line-height: 1.5; background-color: hsla(0,0%,40%,0.4);"
-          :examples $ []
           :schema $ quote String
-        'hud-display $ %{} 'CodeEntry (:doc |)
+        'hud-display $ %{} 'CodeEntry
           :code $ quote $ defn hud-display (name content) (swap! *debug-info assoc name content)
             let
                 target $ js/document.querySelector |#debug
@@ -3808,11 +3590,10 @@
                   calcit.js/set! (.-inner-html element)
                     trim $ format-cirru-edn @*debug-info
             , content
-          :examples $ []
           :schema $ quote $ Fn String (List Number)
             -> $ List Number
             :features :js-ffi :state
-        'inject-hud! $ %{} 'CodeEntry (:doc |)
+        'inject-hud! $ %{} 'CodeEntry
           :code $ quote $ defn inject-hud! ()
             match (query-selector |body)
               (:none) &unit
@@ -3823,22 +3604,20 @@
                   element-set-attribute! el |style css-debug
                   append-child! body el
                   , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns triadica.hud
-          :require $ js-ffi.browser :refer $ query-selector create-element element-set-attribute! append-child!
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns triadica.hud $ :require
+          js-ffi.browser :refer $ query-selector create-element element-set-attribute! append-child!
     'triadica.math $ %{} 'FileEntry
       :defs $ {}
-        'c-distance $ %{} 'CodeEntry (:doc |)
+        'c-distance $ %{} 'CodeEntry
           :code $ quote $ defn c-distance (p1 p2)
             let[] (x y) p1 $ let[] (a b) p2 $ sqrt
               +
                 pow (- x a) 2
                 pow (- y b) 2
-          :examples $ []
           :schema $ quote $ Fn (List Number) (List Number) (-> Number)
-        'fibo-grid-n $ %{} 'CodeEntry (:doc |)
+        'fibo-grid-n $ %{} 'CodeEntry
           :code $ quote $ defn fibo-grid-n (n total)
             let
                 z $ dec $ &/
@@ -3849,24 +3628,21 @@
                 x $ &* t $ cos t2
                 y $ &* t $ sin t2
               [] x y z
-          :examples $ []
           :schema $ quote $ Fn Number Number
             -> $ List Number
             :features :js-ffi
-        'fibo-grid-range $ %{} 'CodeEntry (:doc |)
+        'fibo-grid-range $ %{} 'CodeEntry
           :code $ quote $ defn fibo-grid-range (total)
             -> (range total)
               map $ fn (n)
                 fibo-grid-n (inc n) total
-          :examples $ []
           :schema $ quote $ Fn Number
             -> $ List $ List Number
-        'phi $ %{} 'CodeEntry (:doc |)
+        'phi $ %{} 'CodeEntry
           :code $ quote $ def phi
             * 0.5 $ dec $ sqrt 5
-          :examples $ []
           :schema $ quote Number
-        'rotate-3d-fn $ %{} 'CodeEntry (:doc |)
+        'rotate-3d-fn $ %{} 'CodeEntry
           :code $ quote $ defn rotate-3d-fn (origin axis angle)
             let
                 axis-0 $ v-normalize axis
@@ -3881,44 +3657,37 @@
                     rot-direction $ v-normalize $ v-cross flat-p-v axis-0
                     rot-v $ v-scale rot-direction $ v-length flat-p-v
                   v+ origin h-v (v-scale flat-p-v cos-d) (v-scale rot-v sin-d)
-          :examples $ []
           :schema $ quote $ Fn (List Number) (List Number) Number
             -> $ Fn (List Number)
               -> $ List Number
               :features :io
             :features :io :js-ffi
-        'square $ %{} 'CodeEntry (:doc |)
+        'square $ %{} 'CodeEntry
           :code $ quote $ defn square (x) (&* x x)
-          :examples $ []
           :schema $ quote $ Fn Number (-> Number)
-        'sum-squares $ %{} 'CodeEntry (:doc |)
+        'sum-squares $ %{} 'CodeEntry
           :code $ quote $ defn sum-squares (a b)
             &+ (&* a a) (&* b b)
-          :examples $ []
           :schema $ quote $ Fn Number Number (-> Number)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns triadica.math
-          :require
-            triadica.core :refer $ new-lookat-point
-            triadica.hud :refer $ hud-display
-            triadica.global :refer $ *viewer-position
-            triadica.config :refer $ back-cone-scale
-            triadica.vector :refer $ v-normalize &v- v- v-dot v-cross v-scale v-length v+ &v+
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns triadica.math $ :require
+          triadica.core :refer $ new-lookat-point
+          triadica.hud :refer $ hud-display
+          triadica.global :refer $ *viewer-position
+          triadica.config :refer $ back-cone-scale
+          triadica.vector :refer $ v-normalize &v- v- v-dot v-cross v-scale v-length v+ &v+
     'triadica.perspective $ %{} 'FileEntry
       :defs $ {}
-        '*viewer-forward $ %{} 'CodeEntry (:doc |)
+        '*viewer-forward $ %{} 'CodeEntry
           :code $ quote $ defref *viewer-forward ([] 0 0 -1)
-          :examples $ []
           :schema $ quote $ Ref (List Number)
-        '*viewer-position $ %{} 'CodeEntry (:doc |)
+        '*viewer-position $ %{} 'CodeEntry
           :code $ quote $ defref *viewer-position ([] 0 0 400)
-          :examples $ []
           :schema $ quote $ Ref (List Number)
-        '*viewer-upward $ %{} 'CodeEntry (:doc |)
+        '*viewer-upward $ %{} 'CodeEntry
           :code $ quote $ defref *viewer-upward ([] 0 1 0)
-          :examples $ []
           :schema $ quote $ Ref (List Number)
-        'move-viewer-by! $ %{} 'CodeEntry (:doc |)
+        'move-viewer-by! $ %{} 'CodeEntry
           :code $ quote $ defn move-viewer-by! (x0 y0 z0)
             let
                 dv $ to-viewer-axis x0 y0 z0
@@ -3926,15 +3695,13 @@
               reset! *viewer-position $ &v+ position dv
               ; println ([] x0 y0 z0) |=> $ [] dx dy dz
             , &unit
-          :examples $ []
           :schema $ quote $ Fn Number Number Number (-> Unit) (:features :state)
-        'new-lookat-point $ %{} 'CodeEntry (:doc |)
+        'new-lookat-point $ %{} 'CodeEntry
           :code $ quote $ defn new-lookat-point () (v-scale @*viewer-forward 600)
-          :examples $ []
           :schema $ quote $ Fn
             -> $ List Number
             :features :state
-        'rotate-glance-by! $ %{} 'CodeEntry (:doc |)
+        'rotate-glance-by! $ %{} 'CodeEntry
           :code $ quote $ defn rotate-glance-by! (x y)
             if (not= x 0)
               let
@@ -3957,9 +3724,8 @@
                   v-scale upward $ cos da
                   v-scale forward $ negate $ sin da
             , &unit
-          :examples $ []
           :schema $ quote $ Fn Number Number (-> Unit) (:features :js-ffi :state)
-        'spin-glance-by! $ %{} 'CodeEntry (:doc |)
+        'spin-glance-by! $ %{} 'CodeEntry
           :code $ quote $ defn spin-glance-by! (v)
             if (not= v 0)
               let
@@ -3971,9 +3737,8 @@
                   v-scale upward $ cos da
                   v-scale rightward $ sin da
             , &unit
-          :examples $ []
           :schema $ quote $ Fn Number (-> Unit) (:features :js-ffi :state)
-        'to-viewer-axis $ %{} 'CodeEntry (:doc |)
+        'to-viewer-axis $ %{} 'CodeEntry
           :code $ quote $ defn to-viewer-axis (x y z)
             ; "|converting from WebGL coordinate to object coordinate"
             let
@@ -3985,11 +3750,10 @@
                   v-scale rightward $ negate x
                   v-scale upward y
                 v-scale forward $ negate z
-          :examples $ []
           :schema $ quote $ Fn Number Number Number
             -> $ List Number
             :features :state
-        'transform-3d $ %{} 'CodeEntry (:doc |)
+        'transform-3d $ %{} 'CodeEntry
           :code $ quote $ defn transform-3d (p0)
             let
                 point $ &v- p0 @*viewer-position
@@ -4012,49 +3776,43 @@
                   -> v (/ js/window.innerHeight) (* js/window.innerWidth)
                 map $ fn (p) p
               [] x' y' z'
-          :examples $ []
           :schema $ quote $ Fn (List Number)
             -> $ List Number
             :features :js-ffi :state
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns triadica.perspective
-          :require
-            triadica.math :refer $ square sum-squares
-            triadica.config :refer $ back-cone-scale half-pi
-            triadica.vector :refer $ v-cross v-scale v-dot &v- &v+
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns triadica.perspective $ :require
+          triadica.math :refer $ square sum-squares
+          triadica.config :refer $ back-cone-scale half-pi
+          triadica.vector :refer $ v-cross v-scale v-dot &v- &v+
     'triadica.vector $ %{} 'FileEntry
       :defs $ {}
-        '&v+ $ %{} 'CodeEntry (:doc |)
+        '&v+ $ %{} 'CodeEntry
           :code $ quote $ defn &v+ (a b)
             from-v3 $ qv/&v+ (to-v3 a) (to-v3 b)
-          :examples $ []
           :schema $ quote $ Fn (List Number) (List Number)
             -> $ List Number
-        '&v- $ %{} 'CodeEntry (:doc |)
+        '&v- $ %{} 'CodeEntry
           :code $ quote $ defn &v- (a b)
             from-v3 $ qv/&v- (to-v3 a) (to-v3 b)
-          :examples $ []
           :schema $ quote $ Fn (List Number) (List Number)
             -> $ List Number
-        'from-v3 $ %{} 'CodeEntry (:doc |)
+        'from-v3 $ %{} 'CodeEntry
           :code $ quote $ defn from-v3 (v)
             match v $
               :v3 x y z
               [] x y z
-          :examples $ []
           :schema $ quote $ Fn qv/V3
             -> $ List Number
-        'to-v3 $ %{} 'CodeEntry (:doc |)
+        'to-v3 $ %{} 'CodeEntry
           :code $ quote $ defn to-v3 (xs)
             let[] (x y z) xs $ qv/v3 x y z
-          :examples $ []
           :schema $ quote $ Fn (List Number) (-> qv/V3)
           :tests $ [] $ %{} 'TestEntry (:name |round-trips-list-vectors)
             :code $ quote $ is
               = ([] 1 2 3)
                 from-v3 $ to-v3 $ [] 1 2 3
             :tags $ #{} :unit :vector
-        'v+ $ %{} 'CodeEntry (:doc |)
+        'v+ $ %{} 'CodeEntry
           :code $ quote $ defmacro v+ (& xs)
             match (destruct-list xs)
               (:none)
@@ -4063,48 +3821,41 @@
                 foldl tail head $ fn (acc item)
                   fn-type $ Fn Syntax Syntax $ -> Syntax
                   quasiquote $ triadica.vector/&v+ ~acc ~item
-          :examples $ []
           :schema $ quote $ Macro (& Syntax)
             -> $ Expr $ List Number
-        'v- $ %{} 'CodeEntry (:doc |)
+        'v- $ %{} 'CodeEntry
           :code $ quote $ defmacro v- (x & xs)
             foldl xs x $ fn (acc item)
               fn-type $ Fn Syntax Syntax $ -> Syntax
               quasiquote $ triadica.vector/&v- ~acc ~item
-          :examples $ []
           :schema $ quote $ Macro Syntax (& Syntax)
             -> $ Expr $ List Number
-        'v-cross $ %{} 'CodeEntry (:doc |)
+        'v-cross $ %{} 'CodeEntry
           :code $ quote $ defn v-cross (a b)
             from-v3 $ qv/v-cross (to-v3 a) (to-v3 b)
-          :examples $ []
           :schema $ quote $ Fn (List Number) (List Number)
             -> $ List Number
-        'v-dot $ %{} 'CodeEntry (:doc |)
+        'v-dot $ %{} 'CodeEntry
           :code $ quote $ defn v-dot (a b)
             qv/v-dot (to-v3 a) (to-v3 b)
-          :examples $ []
           :schema $ quote $ Fn (List Number) (List Number) (-> Number)
           :tests $ [] $ %{} 'TestEntry (:name |dots-list-vectors)
             :code $ quote $ is
               = 32 $ v-dot ([] 1 2 3) ([] 4 5 6)
             :tags $ #{} :unit :vector
-        'v-length $ %{} 'CodeEntry (:doc |)
+        'v-length $ %{} 'CodeEntry
           :code $ quote $ defn v-length (v)
             qv/v-length $ to-v3 v
-          :examples $ []
           :schema $ quote $ Fn (List Number) (-> Number)
-        'v-normalize $ %{} 'CodeEntry (:doc |)
+        'v-normalize $ %{} 'CodeEntry
           :code $ quote $ defn v-normalize (v)
             from-v3 $ qv/v-normalize $ to-v3 v
-          :examples $ []
           :schema $ quote $ Fn (List Number)
             -> $ List Number
             :features :io
-        'v-scale $ %{} 'CodeEntry (:doc |)
+        'v-scale $ %{} 'CodeEntry
           :code $ quote $ defn v-scale (v n)
             from-v3 $ qv/v-scale (to-v3 v) n
-          :examples $ []
           :schema $ quote $ Fn (List Number) Number
             -> $ List Number
           :tests $ [] $ %{} 'TestEntry (:name |scales-list-vectors)
@@ -4112,7 +3863,6 @@
               = ([] 2 4 6)
                 v-scale ([] 1 2 3) 2
             :tags $ #{} :unit :vector
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns triadica.vector
-          :require (quaternion.vector :as qv)
-            calcit.test :refer $ is
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns triadica.vector $ :require (quaternion.vector :as qv)
+          calcit.test :refer $ is
