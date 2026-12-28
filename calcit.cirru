@@ -28,16 +28,7 @@
           :code $ quote $ defn build-packed-attrs (data collect!)
             match data
               (List items)
-                loop
-                    idx 0
-                  if
-                    < idx $ .len items
-                    do
-                      build-packed-attrs
-                        .unwrap $ nth items idx
-                        , collect!
-                      recur $ inc idx
-                    , &unit
+                &doseq (item items) (build-packed-attrs item collect!)
               (Map attrs) (collect! attrs)
             , &unit
           :schema $ quote $ Fn PackedTree
@@ -67,25 +58,27 @@
         'object $ %{} 'CodeEntry
           :code $ quote $ defn object (spec)
             let
+                reflect $ js-cast js/Reflect 'triadica.core/JsReflectHost
+                primitives $ js-cast twgl/primitives 'triadica.core/TwglPrimitivesHost
                 arrays $ let
                     ret $ calcit.js/&js-object
                     position-key |position
                     indices-key |indices
                   match (:points spec)
                     (:some points)
-                      calcit.js/aset ret position-key $ create-attribute-array points
+                      .set-key! reflect ret position-key $ create-attribute-array points
                     (:none) &unit
                   match (:indices spec)
                     (:some ys)
-                      calcit.js/aset ret indices-key $ calcit.js/to-js-data ys $ {} (:js-array true)
+                      .set-key! reflect ret indices-key $ js-ffi.contract/expect-object |indices $ calcit.js/to-js-data ys
+                        {} $ :js-array true
                     (:none) &unit
                   match (:attributes spec)
                     (:some attrs)
                       if-not (empty? attrs)
                         &doseq
-                          key $ keys attrs
-                          calcit.js/aset ret (to-string key)
-                            create-scalar-attribute-array $ .unwrap $ get attrs key
+                          pair $ to-pairs attrs
+                          let[] (key values) pair $ .set-key! reflect ret (to-string key) (create-scalar-attribute-array values)
                     (:none) &unit
                   , ret
               match (:packed-attrs spec)
@@ -98,36 +91,36 @@
                           g0 $ peek-packed-attrs packed
                           names $ keys g0
                           counter $ ref 0
-                          widths $ foldl names ({})
-                            fn (acc name)
-                              assoc acc name $ packed-width $ .unwrap (get g0 name)
-                        &doseq (name names)
-                          let
-                              width $ .unwrap $ get widths name
-                            calcit.js/aset ret (to-string name)
-                              js-ffi.contract/expect-object |packed.attribute $ .!createAugmentedTypedArray twgl/primitives width size
+                          widths $ foldl (to-pairs g0) ({})
+                            fn (acc pair)
+                              let[] (name val) pair $ assoc acc name $ packed-width val
+                        &doseq
+                          pair $ to-pairs widths
+                          let[] (name width) pair $ .set-key! reflect ret (to-string name) (.create-augmented-typed-array primitives width size)
                         build-packed-attrs packed $ fn (info)
                           let
                               idx @counter
                             swap! counter inc
                             &doseq (name names)
-                              let
-                                  value $ .unwrap $ get info name
-                                  target $ triadica.core/host-object-field |packed.attribute ret $ to-string name
-                                  width $ .unwrap $ get widths name
-                                when
-                                  not= width $ packed-width value
-                                  raise |inconsistent-packed-attribute-width
-                                match value
-                                  (Number n) (calcit.js/aset target idx n)
-                                  (List components)
-                                    if
-                                      and (>= width 1) (<= width 3)
-                                      map-indexed components $ fn (component-index component)
-                                        calcit.js/aset target
-                                          + (* idx width) component-index
-                                          , component
-                                      js/console.log |Unknown-data-to-build: name components
+                              match (get info name)
+                                (:some value)
+                                  let
+                                      target $ triadica.core/host-object-field |packed.attribute ret $ to-string name
+                                      width $ .unwrap-or (get widths name) 0
+                                    when
+                                      not= width $ packed-width value
+                                      raise |inconsistent-packed-attribute-width
+                                    match value
+                                      (Number n) (.set-index! reflect target idx n)
+                                      (List components)
+                                        if
+                                          and (>= width 1) (<= width 3)
+                                          map-indexed components $ fn (component-index component)
+                                            .set-index! reflect target
+                                              + (* idx width) component-index
+                                              , component
+                                          js/console.log |Unknown-data-to-build: name components
+                                (:none) (raise |missing-packed-attribute)
                           , &unit
                         js/Object.assign arrays ret
                       , &unit
@@ -149,7 +142,9 @@
           :code $ quote $ defn peek-packed-attrs (packed-attrs)
             match packed-attrs
               (List items)
-                recur $ .unwrap $ nth items 0
+                match (nth items 0)
+                  (:some item) (recur item)
+                  (:none) ({})
               (Map attrs) attrs
           :schema $ quote $ Fn PackedTree
             -> $ Map Tag PackedValue
@@ -277,7 +272,7 @@
                   fn (data d!)
                     d! (DispatchOp :state cursor)
                       any:box $ BranchState :angle $ + branch-angle
-                        * 0.001 $ .unwrap $ nth data 0
+                        * 0.001 $ .unwrap-or (nth data 0) 0
           :schema $ quote $ Fn StateTree (-> SceneTree) (:features :io :js-ffi :state)
         'comp-multiple-branches $ %{} 'CodeEntry
           :code $ quote $ defn comp-multiple-branches ()
@@ -389,10 +384,10 @@
                   <=
                     +
                       pow
-                        .unwrap $ nth xy 0
+                        .unwrap-or (nth xy 0) 0
                         , 2
                       pow
-                        .unwrap $ nth xy 1
+                        .unwrap-or (nth xy 1) 0
                         , 2
                     , 49
                 map $ fn (xy)
@@ -402,8 +397,8 @@
                           data $ assert-type
                             {}
                               :position $ []
-                                .unwrap $ nth xy 0
-                                , 30 $ .unwrap (nth xy 1)
+                                .unwrap-or (nth xy 0) 0
+                                , 30 $ .unwrap-or (nth xy 1) 0
                               :phase phase
                             Map Tag PackedValue
                         map
@@ -602,8 +597,10 @@
                       -> (range ring-size)
                         map $ fn (ring-idx)
                           let
-                              p $ .unwrap $ nth nodes idx
-                              p-next $ .unwrap $ nth nodes (+ idx 1)
+                              p $ .unwrap-or (nth nodes idx) ([] 0 0 0)
+                              p-next $ .unwrap-or
+                                nth nodes $ + idx 1
+                                [] 0 0 0
                               radian $ / (* 2 &PI ring-idx) ring-size
                               radian-next $ /
                                 * 2 &PI $ inc ring-idx
@@ -1019,8 +1016,10 @@
                     range $ dec size
                     map $ fn (idx)
                       StripEndpoints :from
-                        .unwrap $ nth points idx
-                        , :to $ .unwrap $ nth points (inc idx)
+                        .unwrap-or (nth points idx) ([] 0 0 0)
+                        , :to $ .unwrap-or
+                          nth points $ inc idx
+                          [] 0 0 0
                 , pairs
               assoc :dot-radius $ Some 4
               assoc :step $ Some 6
@@ -1160,7 +1159,8 @@
           :schema $ quote $ Ref AppStore
         'canvas $ %{} 'CodeEntry
           :code $ quote $ def canvas
-            .unwrap $ query-selector |canvas
+            .unwrap-or-else (query-selector |canvas)
+              fn () $ raise "|canvas element not found"
           :schema $ quote DomElementHost
         'dispatch! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch! (op data)
@@ -1342,7 +1342,7 @@
                 assoc :points $ Some $ map geo
                   fn (p)
                     assoc p 2 $ -
-                      .unwrap $ nth p 2
+                      .unwrap-or (nth p 2) 0
                       , 200
                 assoc :indices $ Some indices
                 assoc :attributes $ Some $ {} (:radius_bound radius-bounds)
@@ -1460,10 +1460,10 @@
                 scaled $ map p $ fn (i) (* i 400)
               assoc
                 assoc scaled 1 $ +
-                  .unwrap $ nth scaled 1
+                  .unwrap-or (nth scaled 1) 0
                   , 0
                 , 2 $ -
-                  .unwrap $ nth scaled 2
+                  .unwrap-or (nth scaled 2) 0
                   , 1200
           :schema $ quote $ Fn (List Number)
             -> $ List Number
@@ -1474,13 +1474,13 @@
               assoc
                 assoc
                   assoc scaled 0 $ +
-                    .unwrap $ nth scaled 0
+                    .unwrap-or (nth scaled 0) 0
                     , 600
                   , 1 $ +
-                    .unwrap $ nth scaled 1
+                    .unwrap-or (nth scaled 1) 0
                     , 0
                 , 2 $ -
-                  .unwrap $ nth scaled 2
+                  .unwrap-or (nth scaled 2) 0
                   , 1200
           :schema $ quote $ Fn (List Number)
             -> $ List Number
@@ -1490,10 +1490,10 @@
                 scaled $ map p $ fn (i) (* i 200)
               assoc
                 assoc scaled 1 $ +
-                  .unwrap $ nth scaled 1
+                  .unwrap-or (nth scaled 1) 0
                   , 400
                 , 2 $ -
-                  .unwrap $ nth scaled 2
+                  .unwrap-or (nth scaled 2) 0
                   , 1200
           :schema $ quote $ Fn (List Number)
             -> $ List Number
@@ -1504,13 +1504,13 @@
               assoc
                 assoc
                   assoc scaled 0 $ -
-                    .unwrap $ nth scaled 0
+                    .unwrap-or (nth scaled 0) 0
                     , 800
                   , 1 $ -
-                    .unwrap $ nth scaled 1
+                    .unwrap-or (nth scaled 1) 0
                     , 800
                 , 2 $ -
-                  .unwrap $ nth scaled 2
+                  .unwrap-or (nth scaled 2) 0
                   , 1600
           :schema $ quote $ Fn (List Number)
             -> $ List Number
@@ -1613,8 +1613,8 @@
                   fn-type $ Fn (List Number)
                     -> $ List SpinCityVertex
                   let
-                      radius $ .unwrap $ nth pair 0
-                      depth $ .unwrap $ nth pair 1
+                      radius $ .unwrap-or (nth pair 0) 0
+                      depth $ .unwrap-or (nth pair 1) 0
                     mapcat (range units)
                       fn (idx)
                         let
@@ -1861,7 +1861,7 @@
                     fn-type $ Fn Number $ -> (Map Tag PackedValue)
                     {}
                       :position $ ->
-                        .unwrap $ nth geo i
+                        .unwrap-or (nth geo i) ([] 0 0 0)
                         map $ fn (x) (* x size)
                         &v+ position
                       :color color
@@ -1899,9 +1899,9 @@
                       r $ &/
                         v-dot (&v- position @*viewer-position) look-distance
                         +
-                          square $ .unwrap $ nth look-distance 0
-                          square $ .unwrap $ nth look-distance 1
-                          square $ .unwrap $ nth look-distance 2
+                          square $ .unwrap-or (nth look-distance 0) 0
+                          square $ .unwrap-or (nth look-distance 1) 0
+                          square $ .unwrap-or (nth look-distance 2) 0
                       scale-radio $ noted "|webgl canvas maps to [-1,1], need scaling" $ * 0.002 0.5 (drag-number js/window.innerWidth 0)
                       screen_scale $ &/ (&+ r s) (&+ s 1)
                     on-move
@@ -1915,8 +1915,8 @@
                     -> Unit
                     :features :io :js-ffi :state
                   let
-                      x $ drag-number (.-clientX e) 0
-                      y $ drag-number (.-clientY e) 0
+                      x $ e :client-x
+                      y $ e :client-y
                     reset! *drag-cache $ {} (:x x) (:y y)
                   , &unit
                 on-move-ev $ fn (e d!)
@@ -1925,8 +1925,8 @@
                     -> Unit
                     :features :io :js-ffi :state
                   let
-                      x $ drag-number (.-clientX e) 0
-                      y $ drag-number (.-clientY e) 0
+                      x $ e :client-x
+                      y $ e :client-y
                     handle-drag! x y d!
                     reset! *drag-cache $ {} (:x x) (:y y)
                   , &unit
@@ -1936,8 +1936,8 @@
                     -> Unit
                     :features :io :js-ffi :state
                   let
-                      x $ drag-number (.-clientX e) 0
-                      y $ drag-number (.-clientY e) 0
+                      x $ e :client-x
+                      y $ e :client-y
                     handle-drag! x y d!
                   , &unit
               object $ ->
@@ -1953,7 +1953,7 @@
                     fn-type $ Fn Number $ -> (Map Tag PackedValue)
                     {}
                       :position $ ->
-                        .unwrap $ nth geo i
+                        .unwrap-or (nth geo i) ([] 0 0 0)
                         map $ fn (x) (* x size)
                         &v+ position
                       :color color
@@ -1990,8 +1990,8 @@
                     -> Unit
                     :features :io :js-ffi :state
                   let
-                      x $ drag-number (.-clientX e) 0
-                      y $ drag-number (.-clientY e) 0
+                      x $ e :client-x
+                      y $ e :client-y
                     reset! *drag-cache $ {} (:x x) (:y y)
                   , &unit
                 on-move-ev $ fn (e d!)
@@ -2000,8 +2000,8 @@
                     -> Unit
                     :features :io :js-ffi :state
                   let
-                      x $ drag-number (.-clientX e) 0
-                      y $ drag-number (.-clientY e) 0
+                      x $ e :client-x
+                      y $ e :client-y
                     handle-drag! x y d!
                     reset! *drag-cache $ {} (:x x) (:y y)
                   , &unit
@@ -2011,8 +2011,8 @@
                     -> Unit
                     :features :io :js-ffi :state
                   let
-                      x $ drag-number (.-clientX e) 0
-                      y $ drag-number (.-clientY e) 0
+                      x $ e :client-x
+                      y $ e :client-y
                     handle-drag! x y d!
                   , &unit
               object $ ->
@@ -2028,7 +2028,7 @@
                     fn-type $ Fn Number $ -> (Map Tag PackedValue)
                     {}
                       :position $ ->
-                        .unwrap $ nth geo i
+                        .unwrap-or (nth geo i) ([] 0 0 0)
                         map $ fn (x) (* x size)
                         &v+ position
                       :color color
@@ -2097,8 +2097,10 @@
               range $ dec $ .len points
               map $ fn (idx)
                 let
-                    p-raw $ .unwrap $ nth points idx
-                    q-raw $ .unwrap $ nth points (inc idx)
+                    p-raw $ .unwrap-or (nth points idx) ({})
+                    q-raw $ .unwrap-or
+                      nth points $ inc idx
+                      {}
                   []
                     [] (assoc p-raw :brush zero-2d) (assoc p-raw :brush brush) (assoc q-raw :brush zero-2d) (assoc p-raw :brush brush) (assoc q-raw :brush zero-2d) (assoc q-raw :brush brush)
                     match brush1
@@ -2124,24 +2126,35 @@
                 range $ dec $ .len points
                 map $ fn (idx)
                   let
-                      p-raw $ .unwrap $ nth points idx
-                      q-raw $ .unwrap $ nth points (inc idx)
+                      p-raw $ .unwrap-or (nth points idx) ({})
+                      q-raw $ .unwrap-or
+                        nth points $ inc idx
+                        {}
                       at-end? $ < (&+ idx 2) (.len points)
-                      p $ match
-                        .unwrap $ get p-raw :position
-                        (List xs) xs
-                        (Number _n) ([] 0 0 0)
-                      q $ match
-                        .unwrap $ get q-raw :position
-                        (List xs) xs
-                        (Number _n) ([] 0 0 0)
+                      p $ match (get p-raw :position)
+                        (:some val)
+                          match val
+                            (List xs) xs
+                            (Number _n) ([] 0 0 0)
+                        (:none) ([] 0 0 0)
+                      q $ match (get q-raw :position)
+                        (:some val)
+                          match val
+                            (List xs) xs
+                            (Number _n) ([] 0 0 0)
+                        (:none) ([] 0 0 0)
                       q2 $ if at-end?
                         match
-                          .unwrap $ get
-                            .unwrap $ nth points $ &+ idx 2
+                          get
+                            .unwrap-or
+                              nth points $ &+ idx 2
+                              {}
                             , :position
-                          (List xs) xs
-                          (Number _n) p
+                          (:some val)
+                            match val
+                              (List xs) xs
+                              (Number _n) p
+                          (:none) p
                         , p
                       v $ &v- q p
                       v2 $ if at-end? (&v- q2 q) (&v- q p)
@@ -2355,8 +2368,8 @@
                 map $ fn (idx)
                   let
                       idx+1 $ inc idx
-                      p-raw $ .unwrap $ nth points idx
-                      q-raw $ .unwrap $ nth points idx+1
+                      p-raw $ .unwrap-or (nth points idx) ({})
+                      q-raw $ .unwrap-or (nth points idx+1) ({})
                       p $ match (get p-raw :position)
                         (:some v)
                           match v
@@ -2373,7 +2386,9 @@
                         < (inc idx+1) size
                         match
                           get
-                            .unwrap $ nth points $ inc idx+1
+                            .unwrap-or
+                              nth points $ inc idx+1
+                              {}
                             , :position
                           (:some v)
                             match v
@@ -2522,14 +2537,18 @@
                             , String
                         -> stitch-strokes $ map $ fn (info)
                           let
-                              x $ match
-                                .unwrap $ get info :position
-                                (List xs) xs
-                                (Number _n) ([] 0 0 0)
-                              data-idx $ match
-                                .unwrap $ get info :data
-                                (Number n) n
-                                (List _xs) 0
+                              x $ match (get info :position)
+                                (:some val)
+                                  match val
+                                    (List xs) xs
+                                    (Number _n) ([] 0 0 0)
+                                (:none) ([] 0 0 0)
+                              data-idx $ match (get info :data)
+                                (:some val)
+                                  match val
+                                    (Number n) n
+                                    (List _xs) 0
+                                (:none) 0
                             assert-type
                               {} (:base position)
                                 :position $ &v+ (v-scale x s0)
@@ -2735,17 +2754,20 @@
             let
                 caches @*shader-programs
                 field $ str vs &newline |@@@@@@ &newline fs
-              if (&map:contains? caches field)
-                .unwrap $ get caches field
-                let
-                    program $ js-ffi.contract/expect-object |twgl.createProgramInfo $ twgl/createProgramInfo gl
-                      calcit.js/js-array (replace-vertex-shader vs) (replace-fragment-shader fs)
-                      calcit.js/&js-object :errorCallback $ fn (msg)
-                        if (non-nil? msg) (hud! |error msg)
-                        , &unit
-                  swap! *shader-programs assoc field program
-                  , program
-          :schema $ quote $ Fn JsObject String String (-> JsObject) (:features :js-ffi :state) (:open :decode)
+              match (get caches field)
+                (:some cached) cached
+                (:none)
+                  let
+                      hud-fn $ js-cast hud! $ Fn String String (-> Unit)
+                      program $ js-ffi.contract/expect-object |twgl.createProgramInfo $ twgl/createProgramInfo gl
+                        calcit.js/js-array (replace-vertex-shader vs) (replace-fragment-shader fs)
+                        calcit.js/&js-object :errorCallback $ fn (msg)
+                          fn-type $ Fn (JsNullish String) (-> Unit) (:features :io :js-ffi)
+                          if (js-present? msg) (hud-fn |error msg)
+                          , &unit
+                    swap! *shader-programs assoc field program
+                    , program
+          :schema $ quote $ Fn JsObject String String (-> JsObject) (:features :js-ffi :state)
         'detect-mobile? $ %{} 'CodeEntry
           :code $ quote $ defn detect-mobile? ()
             <
@@ -2802,16 +2824,16 @@
         'replace-fragment-shader $ %{} 'CodeEntry
           :code $ quote $ defn replace-fragment-shader (fs)
             let
-                colors-replaced $ js-ffi.contract/expect-string |shader.replace $ .!replace fs |{{triadica_colors}} glsl-colors-code
-                noises-replaced $ js-ffi.contract/expect-string |shader.replace $ .!replace colors-replaced |{{triadica_noises}} glsl-noises-code
-              js-ffi.contract/expect-string |shader.replace $ .!replace noises-replaced |{{triadica_hsluv}} glsl-hsluv-code
+                colors-replaced $ .replace (js-string fs) |{{triadica_colors}} glsl-colors-code
+                noises-replaced $ .replace (js-string colors-replaced) |{{triadica_noises}} glsl-noises-code
+              .replace (js-string noises-replaced) |{{triadica_hsluv}} glsl-hsluv-code
           :schema $ quote $ Fn String (-> String) (:features :js-ffi)
         'replace-vertex-shader $ %{} 'CodeEntry
           :code $ quote $ defn replace-vertex-shader (vs)
             let
-                perspective-replaced $ js-ffi.contract/expect-string |shader.replace $ .!replace vs |{{triadica_perspective}} glsl-perspective-code
-                noises-replaced $ js-ffi.contract/expect-string |shader.replace $ .!replace perspective-replaced |{{triadica_noises}} glsl-noises-code
-              js-ffi.contract/expect-string |shader.replace $ .!replace noises-replaced |{{triadica_rotation}} glsl-rotation-code
+                perspective-replaced $ .replace (js-string vs) |{{triadica_perspective}} glsl-perspective-code
+                noises-replaced $ .replace (js-string perspective-replaced) |{{triadica_noises}} glsl-noises-code
+              .replace (js-string noises-replaced) |{{triadica_rotation}} glsl-rotation-code
           :schema $ quote $ Fn String (-> String) (:features :js-ffi)
       :ns $ %{} 'NsEntry $ :code
         quote $ ns triadica.config $ :require (|mobile-detect :default mobile-detect) (|twgl.js :as twgl)
@@ -2865,6 +2887,13 @@
               :features :state :io :js-ffi
             :coord $ Option $ List Number
           :schema $ quote StructDef
+        'JsReflectHost $ %{} 'CodeEntry
+          :code $ quote $ deftrait JsReflectHost
+            .set-key! $ Fn JsReflectHost JsObject String JsObject $ -> Bool
+            .set-index! $ Fn JsReflectHost JsObject Number Number $ -> Bool
+          :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
+            :names $ {} (:set-index! |set) (:set-key! |set)
+          :schema $ quote Trait
         'NumericArrayNode $ %{} 'CodeEntry
           :code $ quote $ defunion NumericArrayNode Number (List NumericArrayNode)
           :schema $ quote UnionDef
@@ -2874,6 +2903,12 @@
             :names $ {} $ :program |program
           :schema $ quote Trait
           :tags $ #{} :ffi :js-host
+        'TwglPrimitivesHost $ %{} 'CodeEntry
+          :code $ quote $ deftrait TwglPrimitivesHost
+            .create-augmented-typed-array $ Fn TwglPrimitivesHost Number Number $ -> JsObject
+          :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
+            :names $ {} $ :create-augmented-typed-array |createAugmentedTypedArray
+          :schema $ quote Trait
         'WebGLClearHost $ %{} 'CodeEntry
           :code $ quote $ deftrait WebGLClearHost (:color-buffer-bit 'Number) (:depth-buffer-bit 'Number)
             .clear-color! $ Fn WebGLClearHost Number Number Number Number $ -> Unit
@@ -2928,10 +2963,12 @@
                     -> $ List Number
                   , p
                 num $ .len p0
-                position-array $ expect-object |twgl.createAugmentedTypedArray $ .!createAugmentedTypedArray twgl/primitives num (.len points)
+                primitives $ js-cast twgl/primitives 'triadica.core/TwglPrimitivesHost
+                reflect $ js-cast js/Reflect 'triadica.core/JsReflectHost
+                position-array $ .create-augmented-typed-array primitives num $ .len points
               map-indexed pps $ fn (idx x)
-                fn-type $ Fn Number Number (-> Number) (:features :js-ffi)
-                calcit.js/aset position-array idx x
+                fn-type $ Fn Number Number (-> Bool) (:features :js-ffi)
+                .set-index! reflect position-array idx x
               , position-array
           :schema $ quote $ Fn
             List $ List Number
@@ -2940,10 +2977,12 @@
         'create-scalar-attribute-array $ %{} 'CodeEntry
           :code $ quote $ defn create-scalar-attribute-array (points)
             let
-                position-array $ js-ffi.contract/expect-object |twgl.createAugmentedTypedArray $ .!createAugmentedTypedArray twgl/primitives 1 (.len points)
+                primitives $ js-cast twgl/primitives 'triadica.core/TwglPrimitivesHost
+                reflect $ js-cast js/Reflect 'triadica.core/JsReflectHost
+                position-array $ .create-augmented-typed-array primitives 1 $ .len points
               map-indexed points $ fn (idx x)
-                fn-type $ Fn Number Number (-> Number) (:features :js-ffi)
-                calcit.js/aset position-array idx x
+                fn-type $ Fn Number Number (-> Bool) (:features :js-ffi)
+                .set-index! reflect position-array idx x
               , position-array
           :schema $ quote $ Fn (List Number) (-> JsObject) (:features :js-ffi)
         'dynamic-bool-field $ %{} 'CodeEntry
@@ -2971,16 +3010,18 @@
                 , :v true
         'find-nearest $ %{} 'CodeEntry
           :code $ quote $ defn find-nearest (xs)
-            if (empty? xs) None $ let
-                candidate $ .unwrap $ assert-type (first xs) (Option HitTarget)
-                remaining $ find-nearest $ rest xs
-              match remaining
-                (:none) (Some candidate)
-                (:some nearest)
-                  if
-                    < (:distance candidate) (:distance nearest)
-                    Some candidate
-                    , remaining
+            match (first xs)
+              (:none) None
+              (:some candidate)
+                let
+                    remaining $ find-nearest $ rest xs
+                  match remaining
+                    (:none) (Some candidate)
+                    (:some nearest)
+                      if
+                        < (:distance candidate) (:distance nearest)
+                        Some candidate
+                        , remaining
           :schema $ quote $ Fn (List HitTarget)
             -> $ Option HitTarget
         'flatten-objects $ %{} 'CodeEntry
@@ -3029,7 +3070,7 @@
                           let
                               mapped-position $ transform-3d $ :position region
                               screen-position $ map mapped-position $ fn (p) (&* p scale-radio)
-                              r $ .unwrap $ nth mapped-position 2
+                              r $ .unwrap-or (nth mapped-position 2) 0
                               mapped-radius $ * scale-radio (:radius region)
                                 &/ (inc back-cone-scale) (&+ r back-cone-scale)
                               distance $ c-distance screen-position $ [] x y
@@ -3071,7 +3112,7 @@
                           let
                               mapped-position $ transform-3d $ :position region
                               screen-position $ map mapped-position $ fn (p) (&* p scale-radio)
-                              r $ .unwrap $ nth mapped-position 2
+                              r $ .unwrap-or (nth mapped-position 2) 0
                               mapped-radius $ * scale-radio (:radius region)
                                 &/ (inc back-cone-scale) (&+ r back-cone-scale)
                               distance $ c-distance screen-position $ [] x y
@@ -3150,7 +3191,7 @@
         'load-objects! $ %{} 'CodeEntry
           :code $ quote $ defn load-objects! (tree dispatch!)
             let
-                gl $ .unwrap @*gl-context
+                gl $ .unwrap-or-else @*gl-context $ fn () (raise "|gl context not initialized")
               reset! *objects-tree tree
               reset! *objects-buffer $ []
               reset! *proxied-dispatch dispatch!
@@ -3301,7 +3342,7 @@
                 fn-type $ Fn Number (-> Unit) (:features :io :js-ffi :state)
                 reset! *paint-pending? false
                 let
-                    gl $ .unwrap @*gl-context
+                    gl $ .unwrap-or-else @*gl-context $ fn () (raise "|gl context not initialized")
                     gl-host $ js-cast gl 'triadica.core/WebGLDrawHost
                     scaled-width $ * dpr $ window-number js/window.innerWidth 0
                     scaled-height $ * dpr $ window-number js/window.innerHeight 0
@@ -3326,7 +3367,7 @@
                     twgl/resizeCanvasToDisplaySize (host-object-field |gl.canvas gl |canvas) dpr
                     if post-effect?
                       do (twgl/resizeFramebufferInfo gl draw-fb) (twgl/bindFramebufferInfo gl draw-fb)
-                      twgl/bindFramebufferInfo gl nil
+                      twgl/bindFramebufferInfo gl
                     gl-host .viewport! 0 0.0 scaled-width scaled-height
                     clear-gl! gl
                     gl-host .enable! $ host-number-field |gl.DEPTH_TEST gl |DEPTH_TEST
@@ -3379,7 +3420,7 @@
                       ; .!depthFunc gl $ .-LESS gl
                       ; .!depthFunc gl $ .-GREATER gl
                       ; .!depthMask gl true
-                      twgl/bindFramebufferInfo gl nil
+                      twgl/bindFramebufferInfo gl
                       twgl/resizeCanvasToDisplaySize (host-object-field |gl.canvas gl |canvas) dpr
                       clear-gl! gl
                       let
@@ -4012,9 +4053,9 @@
                 s $ noted "|size factor of light cone in negative direction" back-cone-scale
                 r $ &/ (v-dot point look-distance)
                   +
-                    square $ .unwrap $ nth look-distance 0
-                    square $ .unwrap $ nth look-distance 1
-                    square $ .unwrap $ nth look-distance 2
+                    square $ .unwrap-or (nth look-distance 0) 0
+                    square $ .unwrap-or (nth look-distance 1) 0
+                    square $ .unwrap-or (nth look-distance 2) 0
                 screen_scale $ &/ (&+ s 1) (&+ r s)
                 y' $ &* (v-dot point upward) screen_scale
                 x' $ negate $ &* (v-dot point rightward) screen_scale
