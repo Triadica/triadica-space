@@ -14,6 +14,34 @@
 
 [![Rose shape](./assets/rose.jpeg)](https://www.ixigua.com/iframe/7128061977837961741?autoplay=0&startTime=25)
 
+### 0.1.0 Polymorphic APIs (`triadica.hooks`, `TriadicaPlugin`, `SceneObjectOps`)
+
+`0.1.0` targets Calcit `>=0.80.6` (`@calcit/procs` `0.80.7`) while keeping all existing Triadica WebGL APIs backward compatible:
+
+- `triadica.global/TriadicaPlugin` (`.ui $ Fn Self (-> triadica.global/SceneTree)`): object-safe trait for uniform 3D widget/gizmo scene projection, usable with `:where (P TriadicaPlugin)` via `triadica.hooks/render-plugin` or heterogeneously with `(Dyn TriadicaPlugin)`.
+- `triadica.global/SceneObjectOps` (implemented on `SceneObject`, with `scene-object` constructor): fluent immutable modifiers `.with-draw-mode`, `.with-shaders`, `.with-arrays`, `.with-uniforms`, `.with-hit-region`, and `.as-tree` for `->` pipelines.
+- `triadica.hooks`: typed local state hooks built over `StateTree` and `>>`, including `TriadicaStateSlot<S>` (`TriadicaStateSlotOps`: `.get`, `.cursor`, `.set!`, `.update!`, `.reset!`), `use-state-slot`, `use-toggle`, `use-number`, `bind-states-op`, `dispatch-state!`, `StaticScenePlugin`, and `render-plugin`.
+
+```cirru
+ns example.hooks $ :require
+  triadica.global :refer $ DispatchOp SceneTree StateTree empty-state-tree hit-region scene-object
+  triadica.hooks :refer $ StaticScenePlugin render-plugin use-number use-toggle
+
+defn build-demo-plugin (states d!)
+  hint-fn $ {}
+    :args $ [] (quote StateTree)
+      quote $ Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
+    :return $ quote SceneTree
+  let
+      visible $ use-toggle states :visible true d!
+      radius $ use-number states :radius 12 d!
+      tree $ -> (scene-object :lines |v.glsl |f.glsl)
+        .with-draw-mode $ if (.get visible) :triangles :lines
+        .with-hit-region $ hit-region ([] 0 0 0) (.get radius)
+        .as-tree
+    render-plugin $ StaticScenePlugin :tree tree
+```
+
 ### 0.62.0-alpha.5 使用者需要注意
 
 开发和构建需配对 Calcit / `@calcit/procs` 0.62.0-alpha.5，重新安装依赖并重建。候选 0.0.62 使用正式 Respo 0.20.13、Touch Control 0.0.57、Quaternion 0.2.40 和 JS FFI 0.2.44；场景树、对象配置、组件 props、状态树与 dispatch 已迁移至名义类型（`SceneTree`、`SceneObject`、`ObjectSpec`、`HitRegion`、`StateTree`、`DispatchOp` 等）以通过 0.62 typed-ir JS 编译门禁，正式版本以 Git tag 为准。

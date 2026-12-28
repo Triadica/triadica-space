@@ -3,8 +3,8 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |triadica
   :entries $ {} $ :default
-    {} (:init-fn 'triadica.app.main/main!) (:mode :js) (:reload-fn 'triadica.app.main/reload!) (:target :browser)
-      :modules $ [] |touch-control/ |quaternion/
+    {} (:init-fn 'triadica.app.main/main!) (:reload-fn 'triadica.app.main/reload!) (:target :browser)
+      :modules $ []
   :files $ {}
     'triadica.alias $ %{} 'FileEntry
       :defs $ {}
@@ -2284,28 +2284,25 @@
             -> $ Option $ List Number
             :generics Value
             :open :decode
-          :tests $ [] $ %{} 'TestEntry (:name |normalizes-optional-brush-width)
-            :code $ quote $ do
-              assert= None $ read-optional-brush None
-              assert=
-                Some $ [] 0 0
-                read-optional-brush $ Some 0
-              assert=
-                Some $ [] 4 0
-                read-optional-brush $ Some $ [] 4
-              assert=
-                Some $ [] 4 2
-                read-optional-brush $ Some $ [] 4 2
-              assert= true $ try
-                do
-                  read-optional-brush $ Some $ [] 4 2 1
-                  , false
-                fn (_error) true
-              assert= true $ try
-                do
-                  read-optional-brush $ Some $ [] 4 |bad
-                  , false
-                fn (_error) true
+          :tests $ []
+            %{} 'TestEntry (:name |normalizes-optional-brush-width)
+              :code $ quote $ do
+                assert= None $ read-optional-brush None
+                assert=
+                  Some $ [] 0 0
+                  read-optional-brush $ Some 0
+                assert=
+                  Some $ [] 4 0
+                  read-optional-brush $ Some $ [] 4
+                assert=
+                  Some $ [] 4 2
+                  read-optional-brush $ Some $ [] 4 2
+            %{} 'TestEntry (:expect-trap true) (:name |rejects-too-many-brush-components)
+              :code $ quote $ read-optional-brush
+                Some $ [] 4 2 1
+            %{} 'TestEntry (:expect-trap true) (:name |rejects-non-numeric-brush-component)
+              :code $ quote $ read-optional-brush
+                Some $ [] 4 |bad
         'tube-props $ %{} 'CodeEntry
           :code $ quote $ defn tube-props (curve)
             TubeProps :curve curve :radius None :normal0 None :circle-step None :draw-mode None :vertex-shader None :fragment-shader None :get-uniforms None
@@ -3301,7 +3298,7 @@
           :code $ quote $ defn paint-canvas! ()
             when (not @*paint-pending?) (reset! *paint-pending? true)
               js-ffi.browser/request-animation-frame! $ fn (timestamp)
-                fn-type $ Fn Number (-> Unit) (:features :js-ffi)
+                fn-type $ Fn Number (-> Unit) (:features :io :js-ffi :state)
                 reset! *paint-pending? false
                 let
                     gl $ .unwrap @*gl-context
@@ -3549,7 +3546,42 @@
             :arrays $ Option JsObject
             :get-uniforms $ Option $ Fn (-> JsObject) (:features :js-ffi)
             :hit-region $ Option HitRegion
+            :impls SceneObjectOps
           :schema $ quote StructDef
+        'SceneObjectOps $ %{} 'CodeEntry
+          :code $ quote $ deftrait SceneObjectOps
+            .with-draw-mode $ Fn Self Tag $ -> Self
+            .with-shaders $ Fn Self String String $ -> Self
+            .with-arrays $ Fn Self JsObject $ -> Self
+            .with-uniforms $ Fn Self
+              Fn (-> JsObject) (:features :js-ffi)
+              -> Self
+            .with-hit-region $ Fn Self triadica.global/HitRegion $ -> Self
+            .as-tree $ Fn Self $ -> triadica.global/SceneTree
+          :schema $ quote Trait
+        'SceneObjectSceneObjectOps $ %{} 'CodeEntry
+          :code $ quote $ defimpl SceneObject SceneObjectOps
+            .with-draw-mode $ fn (self draw-mode)
+              fn-type $ Fn SceneObject Tag $ -> SceneObject
+              assoc self :draw-mode draw-mode
+            .with-shaders $ fn (self vertex-shader fragment-shader)
+              fn-type $ Fn SceneObject String String $ -> SceneObject
+              -> self (assoc :vertex-shader vertex-shader) (assoc :fragment-shader fragment-shader)
+            .with-arrays $ fn (self arrays)
+              fn-type $ Fn SceneObject JsObject $ -> SceneObject
+              assoc self :arrays $ Some arrays
+            .with-uniforms $ fn (self get-uniforms)
+              fn-type $ Fn SceneObject
+                Fn (-> JsObject) (:features :js-ffi)
+                -> SceneObject
+              assoc self :get-uniforms $ Some get-uniforms
+            .with-hit-region $ fn (self region)
+              fn-type $ Fn SceneObject HitRegion $ -> SceneObject
+              assoc self :hit-region $ Some region
+            .as-tree $ fn (self)
+              fn-type $ Fn SceneObject $ -> SceneTree
+              SceneTree :object self
+          :schema $ quote Impl
         'SceneTree $ %{} 'CodeEntry
           :code $ quote $ defenum SceneTree (:object SceneObject)
             :group $ List SceneTree
@@ -3560,6 +3592,10 @@
             :data $ Option Any
             :children $ Map Tag StateTree
           :schema $ quote StructDef
+        'TriadicaPlugin $ %{} 'CodeEntry
+          :code $ quote $ deftrait TriadicaPlugin
+            .ui $ Fn Self $ -> triadica.global/SceneTree
+          :schema $ quote Trait
         'empty-state-tree $ %{} 'CodeEntry
           :code $ quote $ defn empty-state-tree ()
             StateTree :cursor ([]) :data None :children $ {}
@@ -3568,9 +3604,222 @@
           :code $ quote $ defn hit-region (position radius)
             HitRegion :position position :radius radius :on-hit None :on-mousedown None :on-mousemove None :on-mouseup None
           :schema $ quote $ Fn (List Number) Number (-> HitRegion)
+        'scene-object $ %{} 'CodeEntry
+          :code $ quote $ defn scene-object (draw-mode vertex-shader fragment-shader)
+            SceneObject :draw-mode draw-mode :vertex-shader vertex-shader :fragment-shader fragment-shader :arrays None :get-uniforms None :hit-region None
+          :schema $ quote $ Fn Tag String String (-> SceneObject)
       :ns $ %{} 'NsEntry $ :code
         quote $ ns triadica.global $ :require
           js-ffi.browser :refer $ MouseEventHost
+    'triadica.hooks $ %{} 'FileEntry
+      :defs $ {}
+        'StaticScenePlugin $ %{} 'CodeEntry
+          :code $ quote $ defstruct StaticScenePlugin (:tree SceneTree) (:impls TriadicaPlugin)
+          :schema $ quote StructDef
+        'StaticScenePluginTriadicaPlugin $ %{} 'CodeEntry
+          :code $ quote $ defimpl StaticScenePlugin TriadicaPlugin
+            .ui $ fn (self)
+              fn-type $ Fn StaticScenePlugin $ -> SceneTree
+              :tree self
+          :schema $ quote Impl
+        'TriadicaStateSlot $ %{} 'CodeEntry
+          :code $ quote $ defstruct TriadicaStateSlot (:generics S)
+            :cursor $ List Tag
+            :value S
+            :initial S
+            :encode $ Fn S $ -> Any
+            :dispatch! $ Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
+            :impls TriadicaStateSlotOps
+          :schema $ quote StructDef
+        'TriadicaStateSlotOps $ %{} 'CodeEntry
+          :code $ quote $ deftrait TriadicaStateSlotOps (:types State)
+            .get $ Fn Self $ -> Self::State
+            .cursor $ Fn Self $ -> (List Tag)
+            .set! $ Fn Self Self::State (-> Unit) (:features :io :js-ffi :state)
+            .update! $ Fn Self
+              Fn Self::State $ -> Self::State
+              -> Unit
+              :features :io :js-ffi :state
+            .reset! $ Fn Self (-> Unit) (:features :io :js-ffi :state)
+          :schema $ quote Trait
+        'TriadicaStateSlotOpsImpl $ %{} 'CodeEntry
+          :code $ quote $ defimpl TriadicaStateSlot TriadicaStateSlotOps
+            :types $ State S
+            .get $ fn (self)
+              fn-type $ Fn (TriadicaStateSlot S) (-> S) (:generics S)
+              :value self
+            .cursor $ fn (self)
+              fn-type $ Fn (TriadicaStateSlot S)
+                -> $ List Tag
+                :generics S
+              :cursor self
+            .set! $ fn (self next-value)
+              fn-type $ Fn (TriadicaStateSlot S) S (-> Unit) (:generics S) (:features :io :js-ffi :state)
+              let
+                  d! $ :dispatch! self
+                  encode $ :encode self
+                d!
+                  DispatchOp :state $ :cursor self
+                  encode next-value
+            .update! $ fn (self f)
+              fn-type $ Fn (TriadicaStateSlot S)
+                Fn S $ -> S
+                -> Unit
+                :generics S
+                :features :io :js-ffi :state
+              let
+                  d! $ :dispatch! self
+                  encode $ :encode self
+                  next-value $ f $ :value self
+                d!
+                  DispatchOp :state $ :cursor self
+                  encode next-value
+            .reset! $ fn (self)
+              fn-type $ Fn (TriadicaStateSlot S) (-> Unit) (:generics S) (:features :io :js-ffi :state)
+              let
+                  d! $ :dispatch! self
+                  encode $ :encode self
+                d!
+                  DispatchOp :state $ :cursor self
+                  encode $ :initial self
+          :schema $ quote Impl
+        'bind-states-op $ %{} 'CodeEntry
+          :code $ quote $ defn bind-states-op (states k)
+            DispatchOp :state $ :cursor $ >> states k
+          :schema $ quote $ Fn StateTree Tag (-> DispatchOp)
+        'dispatch-state! $ %{} 'CodeEntry
+          :code $ quote $ defn dispatch-state! (d! cursor next-value)
+            d! (DispatchOp :state cursor) next-value
+          :schema $ quote $ Fn
+            Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
+            List Tag
+            , Any (-> Unit) (:features :io :js-ffi :state)
+        'render-plugin $ %{} 'CodeEntry
+          :code $ quote $ defn render-plugin (plugin) (.ui plugin)
+          :schema $ quote $ Fn P (-> SceneTree) (:generics P)
+            :where $ P TriadicaPlugin
+          :tests $ [] $ %{} 'TestEntry (:name |scene-object-ops-and-plugin)
+            :code $ quote $ let
+                region $ hit-region ([] 1 2 3) 12
+                obj $ -> (scene-object :lines |v0 |f0) (.with-draw-mode :triangles) (.with-shaders |v1 |f1) (.with-hit-region region)
+                tree $ .as-tree obj
+                plugin $ StaticScenePlugin :tree tree
+                boxed $ dyn:box plugin TriadicaPlugin
+              assert= :triangles $ :draw-mode obj
+              assert= |v1 $ :vertex-shader obj
+              assert= |f1 $ :fragment-shader obj
+              assert= (Some region) (:hit-region obj)
+              assert= tree $ render-plugin plugin
+              assert= tree $ .ui boxed
+        'use-number $ %{} 'CodeEntry
+          :code $ quote $ defn use-number (states k initial d!)
+            use-state-slot states k initial
+              fn (boxed)
+                fn-type $ Fn Any $ -> (Option Number)
+                any:downcast boxed Number
+              fn (v)
+                fn-type $ Fn Number $ -> Any
+                any:box v
+              , d!
+          :schema $ quote $ Fn StateTree Tag Number
+            Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
+            -> $ TriadicaStateSlot Number
+          :tests $ [] $ %{} 'TestEntry (:name |number-slot-nested-cursor)
+            :code $ quote $ let
+                *states $ ref $ empty-state-tree
+                d! $ fn (op data)
+                  fn-type $ Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
+                  match op
+                    (:state cursor)
+                      do
+                        reset! *states $ update-states @*states cursor data
+                        , &unit
+                    (:action _tag) &unit
+                sub0 $ >> @*states :panel
+                slot0 $ use-number sub0 :zoom 1.5 d!
+              assert= 1.5 $ .get slot0
+              assert= ([] :panel :zoom) (.cursor slot0)
+              .update! slot0 $ fn (x)
+                fn-type $ Fn Number $ -> Number
+                + x 2.5
+              let
+                  slot1 $ use-number (>> @*states :panel) :zoom 1.5 d!
+                assert= 4 $ .get slot1
+                dispatch-state! d! (.cursor slot1) (any:box 10)
+              let
+                  slot2 $ use-number (>> @*states :panel) :zoom 1.5 d!
+                assert= 10 $ .get slot2
+                .reset! slot2
+              let
+                  slot3 $ use-number (>> @*states :panel) :zoom 1.5 d!
+                assert= 1.5 $ .get slot3
+        'use-state-slot $ %{} 'CodeEntry
+          :code $ quote $ defn use-state-slot (states k initial decode encode d!)
+            let
+                branch $ >> states k
+                current $ match (:data branch)
+                  (:some boxed)
+                    .unwrap-or (decode boxed) initial
+                  (:none) initial
+              TriadicaStateSlot :cursor (:cursor branch) :value current :initial initial :encode encode :dispatch! d!
+          :schema $ quote $ Fn StateTree Tag S
+            Fn Any $ -> $ Option S
+            Fn S $ -> Any
+            Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
+            -> $ TriadicaStateSlot S
+            :generics S
+        'use-toggle $ %{} 'CodeEntry
+          :code $ quote $ defn use-toggle (states k initial d!)
+            use-state-slot states k initial
+              fn (boxed)
+                fn-type $ Fn Any $ -> (Option Bool)
+                any:downcast boxed Bool
+              fn (v)
+                fn-type $ Fn Bool $ -> Any
+                any:box v
+              , d!
+          :schema $ quote $ Fn StateTree Tag Bool
+            Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
+            -> $ TriadicaStateSlot Bool
+          :tests $ [] $ %{} 'TestEntry (:name |toggle-slot-roundtrip)
+            :code $ quote $ let
+                *states $ ref $ empty-state-tree
+                d! $ fn (op data)
+                  fn-type $ Fn DispatchOp Any (-> Unit) (:features :io :js-ffi :state)
+                  match op
+                    (:state cursor)
+                      do
+                        reset! *states $ update-states @*states cursor data
+                        , &unit
+                    (:action _tag) &unit
+                slot0 $ use-toggle @*states :visible false d!
+              assert= false $ .get slot0
+              assert= ([] :visible) (.cursor slot0)
+              assert=
+                DispatchOp :state $ [] :visible
+                bind-states-op @*states :visible
+              .set! slot0 true
+              let
+                  slot1 $ use-toggle @*states :visible false d!
+                assert= true $ .get slot1
+                .update! slot1 $ fn (v)
+                  fn-type $ Fn Bool $ -> Bool
+                  not v
+              let
+                  slot2 $ use-toggle @*states :visible false d!
+                assert= false $ .get slot2
+                .set! slot2 true
+              let
+                  slot3 $ use-toggle @*states :visible false d!
+                assert= true $ .get slot3
+                .reset! slot3
+              let
+                  slot4 $ use-toggle @*states :visible false d!
+                assert= false $ .get slot4
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns triadica.hooks $ :require
+          triadica.global :refer $ DispatchOp HitRegion SceneObject SceneTree StateTree TriadicaPlugin empty-state-tree hit-region scene-object
+          triadica.core :refer $ >> update-states
     'triadica.hud $ %{} 'FileEntry
       :defs $ {}
         '*debug-info $ %{} 'CodeEntry
