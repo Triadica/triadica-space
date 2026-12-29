@@ -58,7 +58,7 @@
         'object $ %{} 'CodeEntry
           :code $ quote $ defn object (spec)
             let
-                reflect $ js-cast js/Reflect 'triadica.core/JsReflectHost
+                reflect $ reflect-host
                 primitives $ js-cast twgl/primitives 'triadica.core/TwglPrimitivesHost
                 arrays $ let
                     ret $ calcit.js/&js-object
@@ -66,11 +66,11 @@
                     indices-key |indices
                   match (:points spec)
                     (:some points)
-                      .set-key! reflect ret position-key $ create-attribute-array points
+                      .set reflect ret position-key $ create-attribute-array points
                     (:none) &unit
                   match (:indices spec)
                     (:some ys)
-                      .set-key! reflect ret indices-key $ js-ffi.contract/expect-object |indices $ calcit.js/to-js-data ys
+                      .set reflect ret indices-key $ js-ffi.contract/expect-object |indices $ calcit.js/to-js-data ys
                         {} $ :js-array true
                     (:none) &unit
                   match (:attributes spec)
@@ -78,7 +78,7 @@
                       if-not (empty? attrs)
                         &doseq
                           pair $ to-pairs attrs
-                          let[] (key values) pair $ .set-key! reflect ret (to-string key) (create-scalar-attribute-array values)
+                          let[] (key values) pair $ .set reflect ret (to-string key) (create-scalar-attribute-array values)
                     (:none) &unit
                   , ret
               match (:packed-attrs spec)
@@ -96,7 +96,7 @@
                               let[] (name val) pair $ assoc acc name $ packed-width val
                         &doseq
                           pair $ to-pairs widths
-                          let[] (name width) pair $ .set-key! reflect ret (to-string name) (.create-augmented-typed-array primitives width size)
+                          let[] (name width) pair $ .set reflect ret (to-string name) (.create-augmented-typed-array primitives width size)
                         build-packed-attrs packed $ fn (info)
                           let
                               idx @counter
@@ -111,12 +111,12 @@
                                       not= width $ packed-width value
                                       raise |inconsistent-packed-attribute-width
                                     match value
-                                      (Number n) (.set-index! reflect target idx n)
+                                      (Number n) (.set reflect target idx n)
                                       (List components)
                                         if
                                           and (>= width 1) (<= width 3)
                                           map-indexed components $ fn (component-index component)
-                                            .set-index! reflect target
+                                            .set reflect target
                                               + (* idx width) component-index
                                               , component
                                           js/console.log |Unknown-data-to-build: name components
@@ -152,6 +152,7 @@
         quote $ ns triadica.alias $ :require (|twgl.js :as twgl)
           triadica.core :refer $ create-attribute-array create-scalar-attribute-array count-recursive *local-array-counter
           triadica.global :refer $ SceneTree SceneObject HitRegion
+          js-ffi.shared :refer $ reflect-host
     'triadica.app.comp.branches $ %{} 'FileEntry
       :defs $ {}
         'BranchInfo $ %{} 'CodeEntry
@@ -2887,13 +2888,6 @@
               :features :state :io :js-ffi
             :coord $ Option $ List Number
           :schema $ quote StructDef
-        'JsReflectHost $ %{} 'CodeEntry
-          :code $ quote $ deftrait JsReflectHost
-            .set-key! $ Fn JsReflectHost JsObject String JsObject $ -> Bool
-            .set-index! $ Fn JsReflectHost JsObject Number Number $ -> Bool
-          :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
-            :names $ {} (:set-index! |set) (:set-key! |set)
-          :schema $ quote Trait
         'NumericArrayNode $ %{} 'CodeEntry
           :code $ quote $ defunion NumericArrayNode Number (List NumericArrayNode)
           :schema $ quote UnionDef
@@ -2964,11 +2958,11 @@
                   , p
                 num $ .len p0
                 primitives $ js-cast twgl/primitives 'triadica.core/TwglPrimitivesHost
-                reflect $ js-cast js/Reflect 'triadica.core/JsReflectHost
+                reflect $ reflect-host
                 position-array $ .create-augmented-typed-array primitives num $ .len points
               map-indexed pps $ fn (idx x)
                 fn-type $ Fn Number Number (-> Bool) (:features :js-ffi)
-                .set-index! reflect position-array idx x
+                .set reflect position-array idx x
               , position-array
           :schema $ quote $ Fn
             List $ List Number
@@ -2978,11 +2972,11 @@
           :code $ quote $ defn create-scalar-attribute-array (points)
             let
                 primitives $ js-cast twgl/primitives 'triadica.core/TwglPrimitivesHost
-                reflect $ js-cast js/Reflect 'triadica.core/JsReflectHost
+                reflect $ reflect-host
                 position-array $ .create-augmented-typed-array primitives 1 $ .len points
               map-indexed points $ fn (idx x)
                 fn-type $ Fn Number Number (-> Bool) (:features :js-ffi)
-                .set-index! reflect position-array idx x
+                .set reflect position-array idx x
               , position-array
           :schema $ quote $ Fn (List Number) (-> JsObject) (:features :js-ffi)
         'dynamic-bool-field $ %{} 'CodeEntry
@@ -3529,6 +3523,7 @@
           js-ffi.browser :refer $ DomElementHost MouseEventHost viewport element-set-attribute!
           triadica.vector :refer $ &v+ &v- v-normalize v-cross v-length
           js-ffi.contract :refer $ expect-number expect-object object-field
+          js-ffi.shared :refer $ reflect-host
     'triadica.global $ %{} 'FileEntry
       :defs $ {}
         '*gl-context $ %{} 'CodeEntry

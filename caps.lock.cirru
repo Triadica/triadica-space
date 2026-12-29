@@ -6,9 +6,9 @@
       :reference |0.0.67
       :repository |Triadica/touch-control
       :dependencies $ {} $ |calcit-lang/js-ffi |0.2.52
-    |calcit-lang/js-ffi $ {} (:commit |1923a2f853579ddaeb87caa48cbf71a2c8406b3f)
+    |calcit-lang/js-ffi $ {} (:commit |7110f127b8963db5b91c31ff7cf9e1e96ef5dcc8)
       :ref-kind :tag
-      :reference |0.2.55
+      :reference |0.2.58
       :repository |calcit-lang/js-ffi
       :dependencies $ {}
     |calcit-lang/quaternion $ {} (:commit |225ed225a5666f9efa4371d5e04a3163aba5fa59)
